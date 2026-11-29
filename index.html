@@ -516,18 +516,28 @@ section{position:relative}
 </script>
 <style>
 .nbswitch{position:fixed;bottom:16px;right:16px;z-index:9999;display:flex;align-items:center;gap:2px;background:#fff;border:1px solid #e7ebf1;border-radius:999px;padding:5px;box-shadow:0 8px 24px -8px rgba(12,26,43,.25);font-family:'Noto Sans KR',system-ui,sans-serif}
-.nbswitch b{font-family:'Archivo',sans-serif;font-weight:800;color:#1d4ed8;font-size:12px;letter-spacing:-.02em;padding:0 8px 0 6px}
-.nbswitch a{font-size:12.5px;font-weight:700;color:#5c6775;text-decoration:none;padding:6px 12px;border-radius:999px;line-height:1;transition:background .15s,color .15s}
+.nbswitch b{font-family:'Archivo',sans-serif;font-weight:800;color:#1d4ed8;font-size:12px;letter-spacing:-.02em;padding:0 8px 0 10px}
+.nbswitch a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:700;color:#5c6775;text-decoration:none;padding:0 18px;border-radius:999px;line-height:1;white-space:nowrap;transition:background .15s,color .15s}
 .nbswitch a:hover{background:#eef1f6;color:#0c1a2b}
 .nbswitch a[aria-current="page"]{background:#1d4ed8;color:#fff}
-@media(max-width:520px){.nbswitch{bottom:10px;right:10px}.nbswitch b{display:none}}
+@media(max-width:520px){.nbswitch{bottom:12px;left:50%;right:auto;transform:translateX(-50%)}.nbswitch b{display:none}}
 @media print{.nbswitch{display:none}}
+body{word-break:keep-all;overflow-wrap:break-word}
+.foot{padding-bottom:96px}
+@media(max-width:860px){
+  .pad{padding-top:72px;padding-bottom:72px}
+  .feat-head{margin-bottom:36px}
+  .feat-row{padding:36px 0}
+  .price,.cta{min-height:0}
+  .faq-head{margin-bottom:32px}
+  .showcase{padding-top:64px;padding-bottom:64px}
+  .foot{min-height:0;gap:56px;padding-bottom:104px}
+}
 </style>
-<nav class="nbswitch" aria-label="NEWB 데모 페이지 이동">
+<nav class="nbswitch" aria-label="NEWB 페이지 이동">
   <b>NEWB</b>
-  <a href="index.html" aria-current="page">랜딩</a>
-  <a href="dashboard/index.html">대시보드</a>
-  <a href="sim/index.html">시뮬</a>
+  <a href="index.html" aria-current="page">서비스 소개</a>
+  <a href="sim/index.html">시뮬레이터</a>
 </nav>
 </body>
 </html>

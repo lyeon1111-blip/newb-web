@@ -7,25 +7,23 @@
 
 ## 라이브
 
-GitHub Pages를 켜면 아래 주소로 열립니다. (`<username>`, `<repo>`는 본인 것으로 바뀜)
+GitHub Pages를 켜면 아래 주소로 열립니다. 
 
 | 페이지 | 경로 | 설명 |
 | --- | --- | --- |
-| 랜딩 | `https://<username>.github.io/<repo>/` | 서비스 소개 마케팅 페이지 |
-| 운영 대시보드 | `https://<username>.github.io/<repo>/dashboard/` | 관리자 콘솔 (데모 데이터) |
-| 수익 시뮬레이션 | `https://<username>.github.io/<repo>/sim/` | 3캠퍼스 36개월 재무 시뮬 |
+| 서비스 소개 | `https://lyeon1111-blip.github.io/newb-web/` | 서비스 소개 마케팅 페이지 |
+| 시뮬레이터 | `https://lyeon1111-blip.github.io/newb-web/sim/` | 3캠퍼스 36개월 재무 시뮬 |
 
 ## 구성
 
 ```
 .
-├─ index.html          랜딩 페이지 (sentence-as-layout)
-├─ dashboard/          운영자 대시보드 (SVG 차트, 실시간 매칭·노쇼 관리)
-├─ sim/                3캠퍼스 수익 시뮬 (Chart.js)
+├─ index.html          서비스 소개 (sentence-as-layout)
+├─ sim/                3캠퍼스 수익 시뮬레이터 (Chart.js)
 └─ README.md
 ```
 
-세 페이지 모두 **단일 파일 self-contained HTML**입니다. 외부 의존은 Google Fonts(전체)와 Chart.js CDN(시뮬)뿐이라 빌드 과정이 없습니다.
+두 페이지 모두 **단일 파일 self-contained HTML**입니다. 외부 의존은 Google Fonts(전체)와 Chart.js CDN(시뮬)뿐이라 빌드 과정이 없습니다.
 
 ## 디자인 시스템
 
@@ -35,5 +33,4 @@ GitHub Pages를 켜면 아래 주소로 열립니다. (`<username>`, `<repo>`는
 
 ## 참고
 
-- **운영 대시보드의 수치는 데모 예시**입니다. 실제 운영 데이터가 아닙니다.
 - 가격·단위경제 등 공식 수치는 창업 수업 발표안 기준입니다.
