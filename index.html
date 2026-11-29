@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEWB — 캠퍼스 커피 매칭 배달</title>
+<meta name="description" content="시간표만 연동하면 줄 서지 않아도 수업 직전 강의실 앞에서 음료를 받습니다. 배달비 0원, 학생끼리 픽업하는 캠퍼스 커피 구독 NEWB.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f6f8;
+  --surface:#e9ecf1;
+  --surface-2:#dfe3ea;
+  --ink:#0c1a2b;
+  --muted:#434e5c;
+  --accent:#1d4ed8;
+  --accent-ink:#ffffff;
+  --accent-soft:#e5ecfd;
+  --radius:18px;
+  --mx:clamp(20px,5vw,72px);
+  --kr:"Noto Sans KR",sans-serif;
+  --lat:"Archivo",sans-serif;
+  --step-small:clamp(.8125rem,.79rem + .1vw,.875rem);
+  --step-body:clamp(1.0625rem,1rem + .25vw,1.1875rem);
+  --step-lead:clamp(1.25rem,1.1rem + .7vw,1.6rem);
+  --step-mid:clamp(1.9rem,1.1rem + 3vw,3rem);
+  --step-head:clamp(2.6rem,1rem + 6vw,6rem);
+  --step-giant:clamp(3.2rem,1rem + 9vw,8.5rem);
+}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--kr);background:var(--bg);color:var(--ink);font-size:var(--step-body);line-height:1.6;font-weight:400;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:var(--accent);color:#fff}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+h1,h2,h3{font-weight:900;letter-spacing:-.03em;line-height:.98;text-wrap:balance}
+.lat{font-family:var(--lat)}
+.wrap{width:100%}
+button,input{font-family:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+
+/* ---------- NAV ---------- */
+.nav{position:absolute;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:24px var(--mx)}
+.brand{font-family:var(--lat);font-weight:900;font-size:1.35rem;letter-spacing:-.04em}
+.brand b{color:var(--accent)}
+.nav-cta{font-weight:700;font-size:var(--step-small);border-bottom:2px solid var(--ink);padding-bottom:3px}
+
+/* ---------- HERO ---------- */
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:120px var(--mx) 64px;position:relative}
+.hero h1{font-size:var(--step-head);line-height:1.02;letter-spacing:-.045em;max-width:16ch}
+.hero .line{display:block;overflow:hidden;padding-bottom:.04em}
+.hero .reveal{display:inline-block;transform:translateY(110%)}
+.inline-chip{display:inline-flex;align-items:center;gap:.4em;vertical-align:-.22em;height:1em;padding:0 .42em;margin:0 .06em;border-radius:.28em;background:var(--accent);color:#fff;font-family:var(--lat);font-weight:800;font-size:.62em;letter-spacing:-.02em;line-height:1;white-space:nowrap}
+.inline-chip .dot{width:.5em;height:.5em;border-radius:50%;background:#fff;opacity:.9;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+.hero-sub{margin-top:40px;max-width:42ch;font-size:var(--step-lead);color:var(--muted);font-weight:500;opacity:0}
+.hero-actions{margin-top:36px;display:flex;gap:16px;flex-wrap:wrap;justify-content:center;opacity:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:54px;padding:0 30px;border-radius:999px;background:var(--accent);color:#fff;font-weight:700;font-size:var(--step-body);border:none;cursor:pointer;transition:transform .18s ease,background .18s ease}
+.btn:hover{transform:translateY(-2px);background:#1740b8}
+.btn:active{transform:translateY(0)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border:2px solid var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--bg)}
+
+/* ---------- SECTION SHELL ---------- */
+section{position:relative}
+.pad{padding:clamp(96px,14vh,180px) var(--mx)}
+.eyebrow-hidden{display:none}
+.anim{opacity:0;transform:translateY(26px)}
+.in .anim{opacity:1;transform:none;transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.in .anim:nth-child(2){transition-delay:.08s}
+.in .anim:nth-child(3){transition-delay:.16s}
+.in .anim:nth-child(4){transition-delay:.24s}
+
+/* ---------- APP UI FRAGMENTS ---------- */
+.ui{font-family:var(--kr);background:#fff;border-radius:26px;box-shadow:0 30px 60px -30px rgba(12,26,43,.35),0 2px 6px rgba(12,26,43,.06);overflow:hidden;width:300px;border:1px solid #edf0f4} /* taste-skill-ignore: data-ui app fragment is a floating card */
+.ui-top{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 6px}
+.ui-brand{font-family:var(--lat);font-weight:900;color:var(--accent);letter-spacing:-.04em;font-size:1.05rem}
+.ui-bell{width:22px;height:22px;border-radius:50%;background:var(--surface)}
+.ui-body{padding:6px 20px 22px}
+.ui-hello{font-weight:700;font-size:.98rem;line-height:1.35;margin:10px 0 14px}
+.ui-hello span{color:var(--muted);font-weight:500;font-size:.82rem;display:block;margin-top:2px}
+.ui-card{background:var(--bg);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:14px}
+.ui-card .big{font-family:var(--lat);font-weight:900;color:var(--accent);font-size:1.7rem;letter-spacing:-.03em;line-height:1}
+.ui-card .lbl{font-size:.74rem;color:var(--muted);font-weight:500}
+.ui-cup{width:46px;height:46px;border-radius:12px;background:var(--accent);position:relative;flex-shrink:0}
+.ui-cup::after{content:"";position:absolute;inset:12px 14px;border-radius:4px 4px 7px 7px;background:rgba(255,255,255,.9)}
+.ui-sec{font-size:.72rem;font-weight:700;color:var(--muted);margin:16px 0 8px;display:flex;justify-content:space-between}
+.ui-row{background:var(--bg);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ui-row .t{font-weight:700;font-size:.82rem}
+.ui-row .s{font-size:.72rem;color:var(--muted);margin-top:3px}
+.ui-row .r{text-align:right;font-size:.72rem;color:var(--muted);line-height:1.5}
+.ui-row .r b{color:var(--ink);font-size:.82rem}
+.ui-btn{margin-top:16px;height:44px;border-radius:12px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem}
+/* role select */
+.ui-role{border:2px solid var(--surface-2);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.ui-role.on{border-color:var(--accent);background:var(--accent-soft)}
+.ui-role .ic{width:38px;height:38px;border-radius:10px;background:var(--surface);flex-shrink:0;display:grid;place-items:center;font-size:1.1rem}
+.ui-role.on .ic{background:var(--accent);color:#fff}
+.ui-role .t{font-weight:700;font-size:.86rem}
+.ui-role .d{font-size:.72rem;color:var(--muted);margin-top:2px}
+/* timetable */
+.ui-tt{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:6px}
+.ui-tt div{height:16px;border-radius:4px;background:var(--surface)}
+.ui-tt .fill{background:#c9d6fb}
+.ui-tt .now{background:var(--accent)}
+.ui-pin{margin-top:14px;background:var(--accent-soft);border-radius:12px;padding:12px 14px;font-size:.78rem;font-weight:700;color:var(--accent)}
+.ui-pin span{display:block;font-weight:500;color:var(--muted);font-size:.7rem;margin-top:3px}
+/* matching */
+.ui-party{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-radius:12px;background:var(--bg);margin-bottom:8px;font-size:.8rem;font-weight:700}
+.ui-party.on{background:var(--accent);color:#fff}
+.ui-party .p{font-family:var(--lat);font-weight:800}
+.ui-party.on .p{color:#fff}
+/* points */
+.ui-point{text-align:center;padding:14px 0 4px}
+.ui-point .trophy{font-size:2rem}
+.ui-point .earn{font-family:var(--lat);font-weight:900;color:var(--accent);font-size:2.4rem;letter-spacing:-.03em;margin-top:6px}
+.ui-point .cap{font-size:.76rem;color:var(--muted);margin-top:4px}
+
+/* ---------- SHOWCASE ---------- */
+.showcase{background:var(--surface);padding:clamp(72px,10vh,140px) var(--mx)}
+.sc-head{text-align:center;font-size:var(--step-mid);font-weight:900;letter-spacing:-.03em;margin:0 auto 56px;max-width:16ch}
+.showcase-stage{position:relative;max-width:1040px;margin:0 auto;display:flex;justify-content:center;align-items:flex-end;min-height:540px}
+.showcase .ui-lg{width:400px;z-index:3;position:relative;animation:float 6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.showcase .back.l{animation:floatb 7s ease-in-out infinite}
+.showcase .back.r{animation:floatb 7s ease-in-out .5s infinite}
+@keyframes floatb{0%,100%{transform:translateY(0) rotate(var(--rot))}50%{transform:translateY(-8px) rotate(var(--rot))}}
+.showcase .back{position:absolute;bottom:30px;z-index:1;width:318px}
+.showcase .back.l{left:calc(50% - 470px);--rot:-4deg;transform:rotate(-4deg)}
+.showcase .back.r{right:calc(50% - 470px);--rot:4deg;transform:rotate(4deg)}
+@media(max-width:1040px){
+  .showcase .back{display:none}
+  .showcase-stage{min-height:0}
+  .showcase .ui-lg{width:min(400px,86vw)}
+}
+
+/* ---------- HOW (slider / the live thing) ---------- */
+.how{min-height:92svh;display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
+.how-left{background:var(--ink);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:clamp(48px,7vw,110px) var(--mx)}
+.how-hint{font-size:var(--step-small);font-weight:700;color:#8a9bb6;margin-bottom:14px}
+.ic svg,.ui-pin svg{width:20px;height:20px;display:block}
+.ui-point .trophy svg{width:42px;height:42px;color:var(--accent);margin:0 auto}
+.ui-pin{display:flex;gap:8px;align-items:flex-start}
+.ui-pin svg{flex-shrink:0;margin-top:1px;color:var(--accent)}
+.how-clause{font-size:clamp(2rem,1rem + 4vw,3.6rem);font-weight:900;letter-spacing:-.04em;line-height:1.02;min-height:2.1em}
+.how-desc{margin-top:22px;color:#aab8cc;font-weight:500;max-width:30ch;min-height:3em}
+.how-right{background:var(--surface);display:flex;align-items:center;justify-content:center;padding:48px 24px}
+.how-ctrl{padding:34px var(--mx) 48px;background:var(--ink)}
+.how-track{position:relative}
+.how-range{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:999px;background:#2b3e58;outline:none;cursor:pointer}
+.how-range::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:7px;background:var(--accent);cursor:pointer;box-shadow:0 0 0 5px rgba(29,78,216,.25)} /* taste-skill-ignore: form control thumb */
+.how-range::-moz-range-thumb{width:30px;height:30px;border:none;border-radius:7px;background:var(--accent);cursor:pointer}
+.how-stops{display:flex;justify-content:space-between;margin-top:16px}
+.how-stops button{background:none;border:none;color:#9aabc4;font-family:var(--kr);font-weight:700;font-size:.82rem;cursor:pointer;padding:4px 2px;transition:color .2s}
+.how-stops button.on{color:#fff}
+.how-stage{transition:opacity .2s ease}
+.how-stage.fade{opacity:0}
+
+/* ---------- FEATURES ---------- */
+.feat-head{font-size:var(--step-mid);max-width:20ch;margin-bottom:96px}
+.feat-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,6vw,96px);align-items:start;padding:clamp(56px,8vh,104px) 0;border-top:0}
+.feat-row+.feat-row{margin-top:0}
+.feat-txt h3{font-size:var(--step-mid);letter-spacing:-.03em;line-height:1.05}
+.feat-txt h3 em{font-style:normal}
+.feat-txt p{margin-top:18px;max-width:34ch;color:var(--muted);font-weight:500}
+.feat-media{justify-self:end}
+.feat-media .ui{width:260px}
+.feat-row:nth-child(odd) .feat-media .ui{width:290px}
+
+/* ---------- STATS ---------- */
+.stats{background:var(--accent);color:#fff}
+.stats-grid{display:grid;grid-template-columns:minmax(260px,1fr) 1.2fr;gap:clamp(40px,6vw,80px);align-items:center}
+.stats h2{font-size:var(--step-mid);line-height:1.04;color:#fff}
+.stats h2 span{color:#bcd0ff;display:block}
+.stat-list{display:flex;flex-direction:column;gap:26px}
+.stat{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:baseline;border-bottom:none}
+.stat .num{font-family:var(--lat);font-weight:900;font-size:clamp(3rem,2rem + 5vw,6rem);line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:#fff}
+.stat .num u{text-decoration:none;font-size:.42em;margin-left:.08em}
+.stat .cap{color:#d4e0ff;font-weight:500;font-size:var(--step-body);align-self:center}
+
+/* ---------- PRICING ---------- */
+.price{min-height:84svh;display:flex;flex-direction:column;justify-content:center}
+.price-sentence{font-size:clamp(2.4rem,1rem + 6vw,5.5rem);font-weight:900;letter-spacing:-.04em;line-height:1.05;max-width:18ch}
+.price-block{display:inline-flex;align-items:baseline;background:var(--accent);color:#fff;border-radius:14px;padding:.02em .22em;font-family:var(--lat);letter-spacing:-.03em}
+.price-block u{text-decoration:none;font-size:.4em;font-weight:800;margin-left:.12em;font-family:var(--kr)}
+.price-foot{margin-top:52px;display:flex;flex-wrap:wrap;gap:28px;align-items:center;justify-content:space-between}
+.price-foot p{max-width:40ch;color:var(--muted);font-weight:500;font-size:var(--step-lead)}
+.price-sub{margin-top:14px;font-size:var(--step-small);color:var(--muted)}
+.price-sub b{color:var(--ink)}
+
+/* ---------- FAQ ---------- */
+.faq-head{font-size:var(--step-mid);max-width:12ch;margin-bottom:64px}
+.faq-list{margin-left:auto;max-width:760px}
+.faq details{padding:0;margin-bottom:6px;border-radius:14px;transition:background .2s}
+.faq details[open]{background:var(--surface)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:26px 20px;font-weight:700;font-size:var(--step-lead)}
+.faq summary::-webkit-details-marker{display:none}
+.faq .chev{width:16px;height:16px;flex-shrink:0;position:relative}
+.faq .chev::before,.faq .chev::after{content:"";position:absolute;top:7px;width:10px;height:2px;background:var(--ink);transition:transform .25s}
+.faq .chev::before{left:0;transform:rotate(45deg)}
+.faq .chev::after{right:0;transform:rotate(-45deg)}
+.faq details[open] .chev::before{transform:rotate(-45deg)}
+.faq details[open] .chev::after{transform:rotate(45deg)}
+.faq .ans{padding:0 20px 28px;max-width:52ch;color:var(--muted);font-weight:500}
+
+/* ---------- CTA ---------- */
+.cta{background:var(--surface);min-height:70svh;display:flex;flex-direction:column;justify-content:center}
+.cta-sentence{font-size:var(--step-head);font-weight:900;letter-spacing:-.045em;line-height:1.0;max-width:12ch}
+.cta-form{margin-top:40px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.cta-input{background:#fff;border:none;border-radius:999px;height:54px;width:min(340px,70vw);font-family:var(--kr);font-weight:500;font-size:var(--step-body);color:var(--ink);padding:0 24px}
+.cta-input::placeholder{color:#8a94a2}
+.cta-send{background:var(--accent);color:#fff;border:none;border-radius:999px;height:54px;padding:0 30px;font-family:var(--kr);font-weight:700;font-size:var(--step-body);cursor:pointer;transition:transform .16s,background .16s}
+.cta-send:hover{transform:translateY(-2px);background:#1740b8}
+.cta-note{margin-top:22px;color:var(--muted);font-weight:500;font-size:var(--step-small)}
+
+/* ---------- FOOTER ---------- */
+.foot{background:var(--accent);color:#fff;min-height:88svh;display:flex;flex-direction:column;justify-content:space-between;padding:48px var(--mx)}
+.foot-top{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;font-size:var(--step-small);color:#d6e1ff;font-weight:500}
+.foot-top .fb{font-family:var(--lat);font-weight:900;color:#fff;font-size:1.2rem;letter-spacing:-.04em}
+.foot-contact{font-family:var(--lat);font-weight:900;font-size:clamp(2.4rem,1rem + 8vw,7.5rem);letter-spacing:-.05em;line-height:.9}
+.foot-contact a{color:#fff}
+.foot-meta{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:var(--step-small);color:#c3d3ff;padding-top:28px}
+.foot-meta a:hover{color:#fff}
+
+/* ---------- RESPONSIVE ---------- */
+@media(max-width:860px){
+  .how{grid-template-columns:1fr}
+  .how-right{order:-1;min-height:46svh}
+  .how-left{padding-top:48px;padding-bottom:40px}
+  .feat-row{grid-template-columns:1fr;gap:28px}
+  .feat-media{justify-self:start}
+  .feat-media .ui,.feat-row:nth-child(odd) .feat-media .ui{width:min(300px,86vw)}
+  .stats-grid{grid-template-columns:1fr;gap:40px}
+  .stat-list{gap:52px}
+  .stat{align-items:center}
+  .stat .num{font-size:clamp(3.2rem,16vw,5rem)}
+  .stat .cap{font-size:var(--step-small)}
+  .faq-list{margin-left:0}
+  .price-foot{flex-direction:column;align-items:flex-start;gap:20px}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero .reveal{transform:none}
+  .hero-sub,.hero-actions,.anim{opacity:1;transform:none;transition:none}
+  .inline-chip .dot{animation:none}
+  .showcase .ui-lg,.showcase .back.l,.showcase .back.r{animation:none}
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="#top">NE<b>W</b>B</a>
+  <a class="nav-cta" href="#pricing">딜리버리 패스 시작</a>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <h1>
+    <span class="line"><span class="reveal">수업 전, 강의실 앞에</span></span>
+    <span class="line"><span class="reveal">커피가 <span class="inline-chip" data-ui aria-label="공학관 204호 10시 25분 도착 예정"><span class="dot"></span>204호 10:25</span> 와 있어요</span></span>
+  </h1>
+  <p class="hero-sub">시간표만 연동하면 줄 서지 않아도, 수업 직전 강의실 앞에서 음료를 받습니다. 학생끼리 픽업하니까 배달비는 0원.</p>
+  <div class="hero-actions">
+    <a class="btn" href="#pricing">딜리버리 패스 시작하기</a>
+    <a class="btn ghost" href="#how">작동 방식 보기</a>
+  </div>
+</section>
+
+<!-- SHOWCASE -->
+<section class="showcase" id="showcase">
+  <h2 class="sc-head anim">앱 하나로<br>아침이 정리돼요</h2>
+  <div class="showcase-stage">
+    <div class="ui back l" data-ui>
+      <div class="ui-top"><span class="ui-brand">NEWB</span><span class="ui-bell"></span></div>
+      <div class="ui-body">
+        <div class="ui-hello" style="margin-bottom:8px">최적의 파티를 찾는 중</div>
+        <div class="ui-party on"><span>2인 파티</span><span class="p">+1,500P</span></div>
+        <div class="ui-party"><span>3인 파티</span><span class="p">+2,000P</span></div>
+        <div class="ui-party"><span>4인 파티</span><span class="p">+2,500P</span></div>
+      </div>
+    </div>
+    <div class="ui back r" data-ui>
+      <div class="ui-top"><span class="ui-brand">NEWB</span><span class="ui-bell"></span></div>
+      <div class="ui-body">
+        <div class="ui-point"><div class="trophy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.3 12.3 2.4 2.4 5-5"/></svg></div><div class="earn lat">+3,000P</div><div class="cap">배달 완료 · 사이즈 비례 적립</div></div>
+      </div>
+    </div>
+    <div class="ui ui-lg" data-ui>
+      <div class="ui-top"><span class="ui-brand">NEWB</span><span class="ui-bell"></span></div>
+      <div class="ui-body">
+        <div class="ui-hello">이연님, 오늘도 좋은 하루!<span>다음 수업까지 49분 남았어요</span></div>
+        <div class="ui-card"><div class="ui-cup"></div><div><div class="big">10:25</div><div class="lbl">공학관 2층 204호 앞 도착 예정</div></div></div>
+        <div class="ui-sec"><span>예정된 배달</span><span>전체 보기</span></div>
+        <div class="ui-row"><div><div class="t">아이스 아메리카노 ×2</div><div class="s">카페 아르떼</div></div><div class="r"><b>10:25</b><br>204호 앞</div></div>
+        <div class="ui-row" style="margin-top:8px"><div><div class="t">바닐라 라떼 ×1</div><div class="s">카페 아르떼</div></div><div class="r"><b>13:00</b><br>학생회관</div></div>
+        <div class="ui-btn">새 주문하기</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS — the live thing -->
+<section id="how">
+  <div class="how">
+    <div class="how-left">
+      <div class="how-clause how-stage" id="howClause">역할을 고르면<br>하루가 가벼워져요</div>
+      <p class="how-desc how-stage" id="howDesc">앱을 열고 ‘내 음료 수령’과 ‘픽업 당번’ 중 오늘의 역할을 선택합니다.</p>
+    </div>
+    <div class="how-right">
+      <div id="howStage"></div>
+    </div>
+  </div>
+  <div class="how-ctrl">
+    <div class="how-hint">드래그해서 단계별로 — 역할 선택부터 강의실 수령까지</div>
+    <div class="how-track">
+      <input class="how-range" id="howRange" type="range" min="0" max="3" step="1" value="0" aria-label="작동 단계">
+      <div class="how-stops">
+        <button data-i="0" class="on">역할 선택</button>
+        <button data-i="1">시간표 연동</button>
+        <button data-i="2">파티 매칭</button>
+        <button data-i="3">강의실 수령</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="pad" id="features">
+  <h2 class="feat-head anim">바쁜 아침,<br>세 가지를 한 번에</h2>
+
+  <div class="feat-row">
+    <div class="feat-txt anim">
+      <h3>줄 설 시간에, <em>한 숨 더</em></h3>
+      <p>수업 시간표만 등록해두면 강의실 앞으로 음료가 옵니다. 카페까지 걸어갈 시간도, 줄 설 시간도 들지 않아요. 하루 10분씩만 아껴도 한 학기 30시간입니다.</p>
+    </div>
+    <div class="feat-media">
+      <div class="ui" data-ui>
+        <div class="ui-top"><span class="ui-brand">NEWB</span><span class="ui-bell"></span></div>
+        <div class="ui-body">
+          <div class="ui-hello">이연님, 오늘도 좋은 하루!<span>다음 수업까지 49분 남았어요</span></div>
+          <div class="ui-card"><div class="ui-cup"></div><div><div class="big">10:25</div><div class="lbl">공학관 2층 204호 앞 도착</div></div></div>
+          <div class="ui-sec"><span>예정된 배달</span><span>전체 보기</span></div>
+          <div class="ui-row"><div><div class="t">아이스 아메리카노 ×2</div><div class="s">카페 아르떼</div></div><div class="r"><b>10:25 도착</b><br>204호 앞</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="feat-row">
+    <div class="feat-txt anim">
+      <h3>배달비는 <em>0원</em></h3>
+      <p>라이더를 쓰지 않고, 공강에 어차피 가는 길의 학생이 음료를 함께 픽업합니다. 일반 배달앱의 3,000~4,000원 배달비가 들지 않습니다.</p>
+    </div>
+    <div class="feat-media">
+      <div class="ui" data-ui>
+        <div class="ui-top"><span class="ui-brand">NEWB</span><span class="ui-bell"></span></div>
+        <div class="ui-body">
+          <div class="ui-hello" style="margin-bottom:8px">오늘의 역할</div>
+          <div class="ui-role on"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1.2 11.1a2 2 0 0 1-2 1.9H9.2a2 2 0 0 1-2-1.9Z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/></svg></div><div><div class="t">내 음료 수령</div><div class="d">주문한 음료를 배달 받을게요</div></div></div>
+          <div class="ui-role"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3.2"/><path d="M5.5 21v-1.5a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5V21"/></svg></div><div><div class="t">픽업 당번</div><div class="d">가는 길에 픽업하고 포인트 받기</div></div></div>
+          <div class="ui-btn">배달비 0원으로 주문하기</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="feat-row">
+    <div class="feat-txt anim">
+      <h3>배달이 <em>용돈벌이</em>가 돼요</h3>
+      <p>가는 길에 친구 음료를 같이 픽업하면 한 번에 1,500~3,000P가 쌓입니다. 묶음이 클수록 보상도 커지고, 포인트는 다음 달 구독료 할인으로 돌아옵니다.</p>
+    </div>
+    <div class="feat-media">
+      <div class="ui" data-ui>
+        <div class="ui-top"><span class="ui-brand">NEWB</span><span class="ui-bell"></span></div>
+        <div class="ui-body">
+          <div class="ui-point"><div class="trophy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.3 12.3 2.4 2.4 5-5"/></svg></div><div class="earn lat">+3,000P</div><div class="cap">5인 파티 배달 완료 · 사이즈 비례 적립</div></div>
+          <div class="ui-row" style="margin-top:12px"><div><div class="t">이번 달 적립</div><div class="s">구독료 할인에 사용 가능</div></div><div class="r"><b>8,500P</b></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="pad stats" id="stats">
+  <div class="stats-grid">
+    <h2 class="anim">숫자는 이미<br><span>이쪽을 가리켜요</span></h2>
+    <div class="stat-list">
+      <div class="stat anim"><div class="num lat">89.6<u>%</u></div><div class="cap">커피 이용의 테이크아웃 비중 — ‘들고 가는 커피’가 기본값</div></div>
+      <div class="stat anim"><div class="num lat">68<u>%</u></div><div class="cap">커피 소비자가 주 5일 이상 마시는 ‘생존 루틴’</div></div>
+      <div class="stat anim"><div class="num lat">91.2<u>%</u></div><div class="cap">2030의 시간절약 앱 이용 의향</div></div>
+      <div class="stat anim"><div class="num lat">0<u>분</u></div><div class="cap">강의실 앞 수령 기준 대기 시간</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pad price" id="pricing">
+  <h2 class="price-sentence anim">월 <span class="price-block lat">4,900<u>원</u></span>으로<br>아침을 삽니다</h2>
+  <div class="price-foot">
+    <div class="anim">
+      <p>딜리버리 패스 하나로 건당 수수료 반값, 배달 10건 무료, 1.5배 크레딧 부스터, 노쇼 시 100% 확정 배달, 매칭 우선권까지.</p>
+      <div class="price-sub">비구독 건당 수수료 <b>1,000원</b> · 구독 시 <b>500원</b> · 언제든 해지</div>
+    </div>
+    <a class="btn anim" href="#cta">패스 시작하기</a>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="pad faq" id="faq">
+  <h2 class="faq-head anim">먼저<br>궁금한 것들</h2>
+  <div class="faq-list anim">
+    <details><summary>픽업 당번이 안 나타나면요?<span class="chev"></span></summary><div class="ans">노쇼가 나면 수령자 전원에게 100% 환불과 사과 크레딧을 드리고, 구독자는 노쇼 시에도 확정 배달이 보장됩니다. 반복 시 포인트 차감·이용 제한 패널티가 적용돼요.</div></details>
+    <details><summary>배달해 줄 학생이 부족하면요?<span class="chev"></span></summary><div class="ans">앱 진입 시 역할을 미리 받아 시간대별 가용 인원을 예측하고, 파티 사이즈에 따라 보상을 차등 지급합니다. 그래도 매칭이 안 되면 운영팀이 직접 배달로 백업해요.</div></details>
+    <details><summary>배달비가 정말 0원인가요?<span class="chev"></span></summary><div class="ans">네. 라이더를 쓰지 않고 같은 동선의 학생이 픽업하는 구조라 배달 인건비가 발생하지 않습니다. 월 구독료와 음료값만 내면 돼요.</div></details>
+    <details><summary>학생끼리 배달, 문제 없나요?<span class="chev"></span></summary><div class="ans">카페가 제조·판매 주체이고, 픽업 당번은 완제품 음료를 같은 동선에서 전달만 합니다. 안심 채팅방과 픽업·수령 인증으로 과정을 투명하게 관리해요.</div></details>
+    <details><summary>왜 월 4,900원을 내야 하죠?<span class="chev"></span></summary><div class="ans">구독하면 건당 수수료가 반값, 배달 10건 무료, 1.5배 적립, 매칭 우선권이 붙습니다. 한 달에 열 번만 써도 수수료 절감으로 구독료 이상을 돌려받아요.</div></details>
+    <details><summary>어느 학교에서 쓸 수 있나요?<span class="chev"></span></summary><div class="ans">한양대 ERICA를 시작으로 서울예대·신안산대 등 동선이 겹치는 밀집 캠퍼스부터 순차 확대합니다. 내 학교 소식은 아래에서 받아보세요.</div></details>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta pad" id="cta">
+  <h2 class="cta-sentence anim">내 학교,<br>언제 열릴까요?</h2>
+  <form class="cta-form anim" id="ctaForm" onsubmit="return false">
+    <input class="cta-input" type="email" placeholder="이메일 주소" aria-label="이메일 주소" required>
+    <button class="cta-send" type="submit">오픈 소식 받기</button>
+  </form>
+  <p class="cta-note anim" id="ctaNote">베타 오픈과 캠퍼스 확대 소식만 보내드려요. 스팸 없음.</p>
+</section>
+
+<!-- FOOTER -->
+<footer class="foot" id="footer">
+  <div class="foot-top">
+    <div>
+      <div class="fb">NEWB</div>
+      <div style="margin-top:8px">캠퍼스 커피 매칭 배달</div>
+      <div>한양대학교 ERICA · 안산</div>
+    </div>
+    <a href="#top">맨 위로 ↑</a>
+  </div>
+  <div class="foot-contact"><a href="mailto:hello@newb.app">hello<br>@newb.app</a></div>
+  <div class="foot-meta">
+    <div>딜리버리 패스 · 픽업 당번 · 포인트</div>
+    <div>뉴B · 학생 창업 프로젝트</div>
+    <div>안산 · 2026</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var rm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+  /* hero masked reveal */
+  window.addEventListener("load",function(){
+    var r=document.querySelectorAll(".hero .reveal");
+    r.forEach(function(el,i){
+      el.style.transition="transform .9s cubic-bezier(.16,1,.3,1)";
+      el.style.transitionDelay=(i*0.11)+"s";
+      requestAnimationFrame(function(){el.style.transform="translateY(0)";});
+    });
+    setTimeout(function(){
+      var s=document.querySelector(".hero-sub"),a=document.querySelector(".hero-actions");
+      [s,a].forEach(function(el){el.style.transition="opacity .7s ease, transform .7s ease";el.style.opacity="1";});
+    }, rm?0:360);
+  });
+
+  /* section entrances */
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target);} });
+  },{threshold:.16});
+  document.querySelectorAll("section").forEach(function(s){io.observe(s);});
+
+  /* ---- how-it-works live slider ---- */
+  var stages=[
+    {clause:"역할을 고르면<br>하루가 가벼워져요",desc:"앱을 열고 ‘내 음료 수령’과 ‘픽업 당번’ 중 오늘의 역할을 선택합니다.",ui:roleUI()},
+    {clause:"시간표가<br>목적지가 돼요",desc:"에브리타임 시간표를 연동하면 다음 수업 강의실이 자동으로 수령 장소가 됩니다.",ui:ttUI()},
+    {clause:"같은 동선끼리<br>묶여요",desc:"같은 시간·같은 건물 주문이 모이면 한 명이 묶어 픽업합니다. 파티가 클수록 보상도 커져요.",ui:partyUI()},
+    {clause:"강의실 앞에서<br>받아요",desc:"줄 설 필요 없이 수업 직전 강의실 앞에서 수령. 배달 당번은 포인트를 적립합니다.",ui:doneUI()}
+  ];
+  var clauseEl=document.getElementById("howClause"),descEl=document.getElementById("howDesc"),
+      stageEl=document.getElementById("howStage"),range=document.getElementById("howRange"),
+      stops=document.querySelectorAll(".how-stops button");
+  function render(i){
+    var s=stages[i];
+    function swap(){clauseEl.innerHTML=s.clause;descEl.textContent=s.desc;stageEl.innerHTML=s.ui;}
+    if(rm){swap();}
+    else{
+      clauseEl.classList.add("fade");descEl.classList.add("fade");stageEl.style.opacity="0";stageEl.style.transition="opacity .2s";
+      setTimeout(function(){swap();clauseEl.classList.remove("fade");descEl.classList.remove("fade");stageEl.style.opacity="1";},180);
+    }
+    stops.forEach(function(b,bi){b.classList.toggle("on",bi===i);});
+  }
+  range.addEventListener("input",function(){render(+range.value);});
+  stops.forEach(function(b){b.addEventListener("click",function(){range.value=b.dataset.i;render(+b.dataset.i);});});
+  render(0);
+
+  function shell(inner){return '<div class="ui" data-ui><div class="ui-top"><span class="ui-brand">NEWB</span><span class="ui-bell"></span></div><div class="ui-body">'+inner+'</div></div>';}
+  function roleUI(){return shell('<div class="ui-hello" style="margin-bottom:8px">오늘의 역할</div><div class="ui-role on"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1.2 11.1a2 2 0 0 1-2 1.9H9.2a2 2 0 0 1-2-1.9Z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/></svg></div><div><div class="t">내 음료 수령</div><div class="d">주문한 음료를 배달 받을게요</div></div></div><div class="ui-role"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3.2"/><path d="M5.5 21v-1.5a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5V21"/></svg></div><div><div class="t">픽업 당번</div><div class="d">가는 길에 픽업하고 포인트 받기</div></div></div>');}
+  function ttUI(){var cells="";for(var i=0;i<15;i++){var c=(i===7)?" now":((i===2||i===11)?" fill":"");cells+='<div class="'+c.trim()+'"></div>';}return shell('<div class="ui-hello" style="margin-bottom:6px">시간표 연동<span>다음 수업 강의실로 자동 설정</span></div><div class="ui-tt">'+cells+'</div><div class="ui-pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg><div>공학관 3층 303호<span>10:50 · 운영체제 강의 직전 도착</span></div></div>');}
+  function partyUI(){return shell('<div class="ui-hello" style="margin-bottom:8px">최적의 파티를 찾는 중<span>모을수록 보상이 커져요</span></div><div class="ui-party on"><span>2인 파티</span><span class="p">+1,500P</span></div><div class="ui-party"><span>3인 파티</span><span class="p">+2,000P</span></div><div class="ui-party"><span>4인 파티</span><span class="p">+2,500P</span></div><div class="ui-party"><span>5인 파티</span><span class="p">+3,000P</span></div>');}
+  function doneUI(){return shell('<div class="ui-card"><div class="ui-cup"></div><div><div class="big">도착</div><div class="lbl">공학관 2층 204호 앞</div></div></div><div class="ui-sec"><span>수령 완료</span><span>10:24</span></div><div class="ui-row"><div><div class="t">아이스 아메리카노 ×2</div><div class="s">카페 아르떼 · 대기 0분</div></div><div class="r"><b>+3,000P</b><br>당번 적립</div></div>');}
+
+  /* cta */
+  document.getElementById("ctaForm").addEventListener("submit",function(){
+    var i=this.querySelector("input");
+    if(i.value){document.getElementById("ctaNote").textContent="신청 완료! "+i.value+" 로 오픈 소식을 보내드릴게요.";i.value="";}
+  });
+})();
+</script>
+</body>
+</html>

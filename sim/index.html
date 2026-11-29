@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>스비컴 — 3캠퍼스 시뮬레이션 v5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --bg2: #ffffff;
+    --bg3: #eef1f6;
+    --border: #e7ebf1;
+    --border-bright: #d4dae3;
+    --accent: #1d4ed8;
+    --teal: #15a34a;
+    --text: #0c1a2b;
+    --muted: #8a95a5;
+    --muted2: #5c6775;
+    --green: #15a34a;
+    --red: #dc2626;
+    --purple: #7c3aed;
+    --hyu: #1d4ed8;
+    --shi: #0d9488;
+    --sai: #7c3aed;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  header {
+    padding: 40px 48px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .logo {
+    font-family: 'Archivo', sans-serif; font-weight: 800;
+    font-size: 42px;
+    letter-spacing: 4px;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .logo span { color: var(--text); }
+  .tagline {
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .badge {
+    background: rgba(29,78,216,0.12);
+    border: 1px solid rgba(29,78,216,0.3);
+    color: var(--accent);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 20px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    padding: 0 48px;
+    overflow-x: auto;
+  }
+  .tab {
+    padding: 14px 24px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    font-weight: 400;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  main { padding: 40px 48px 80px; max-width: 1280px; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+  .card-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .card-value {
+    font-family: 'Archivo', sans-serif; font-weight: 800;
+    font-size: 36px;
+    letter-spacing: 1px;
+    color: var(--text);
+    line-height: 1;
+  }
+  .card-sub {
+    font-size: 12px;
+    color: var(--muted2);
+    margin-top: 6px;
+  }
+  .card-value.green { color: var(--green); }
+  .card-value.red { color: var(--red); }
+  .card-value.accent { color: var(--accent); }
+  .card-value.teal { color: var(--teal); }
+  .card-value.purple { color: var(--purple); }
+
+  .section-title {
+    font-family: 'Archivo', sans-serif; font-weight: 800;
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .section-desc {
+    font-size: 13px;
+    color: var(--muted2);
+    margin-bottom: 28px;
+  }
+
+  /* ── 캠퍼스 카드 ── */
+  .campus-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .campus-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .campus-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+  }
+  .campus-card.hyu::before { background: var(--hyu); }
+  .campus-card.shi::before { background: var(--shi); }
+  .campus-card.sai::before { background: var(--sai); }
+  .campus-name {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .campus-name-en {
+    font-family: 'Archivo', sans-serif; font-weight: 800;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .campus-stat {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .campus-stat:last-child { border-bottom: none; }
+  .campus-stat span:first-child { color: var(--muted2); }
+  .campus-stat span:last-child { color: var(--text); font-weight: 500; }
+  .launch-tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--bg3);
+    color: var(--muted2);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  /* ── 시뮬레이터 ── */
+  .sim-panel {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+  }
+  .sim-title {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sim-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .slider-label {
+    font-size: 13px;
+    color: var(--muted2);
+    width: 220px;
+    flex-shrink: 0;
+  }
+  .slider-label span {
+    font-size: 10px;
+    color: var(--muted);
+    display: block;
+    margin-top: 2px;
+  }
+  input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 3px;
+    background: var(--border-bright);
+    border-radius: 2px;
+    outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.3); }
+  .slider-val {
+    font-family: 'Archivo', sans-serif; font-weight: 800;
+    font-size: 20px;
+    color: var(--accent);
+    width: 80px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* ── 차트 ── */
+  .chart-wrap {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+  .chart-title {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+  .bar-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 220px;
+    position: relative;
+  }
+  .bar-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    height: 100%;
+    justify-content: flex-end;
+    position: relative;
+  }
+  .bar {
+    width: 100%;
+    border-radius: 2px 2px 0 0;
+    transition: height 0.4s cubic-bezier(0.4,0,0.2,1);
+    min-height: 2px;
+  }
+  .bar.revenue { background: var(--accent); opacity: 0.8; }
+  .bar.profit { background: var(--teal); opacity: 0.95; }
+  .bar.loss { background: var(--red); opacity: 0.85; }
+  .chart-legend {
+    display: flex;
+    gap: 20px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted2);
+  }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+
+  /* ── 36개월 누적 차트 ── */
+  .cum-divider {
+    position: absolute;
+    bottom: 0;
+    top: 0;
+    width: 1px;
+    background: rgba(12,26,43,0.15);
+    pointer-events: none;
+  }
+  .cum-label {
+    position: absolute;
+    top: -8px;
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    transform: translateX(-50%);
+    background: var(--bg2);
+    padding: 0 6px;
+  }
+
+  /* ── 손익분기 표시 ── */
+  .bep-marker {
+    position: absolute;
+    top: 8px;
+    background: rgba(21,163,74,0.15);
+    border: 1px solid rgba(21,163,74,0.4);
+    color: var(--green);
+    font-size: 9px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  /* ── 비용 회수 차트 ── */
+  .recovery-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+    font-size: 12px;
+  }
+  .recovery-bar-track {
+    flex: 1;
+    background: var(--bg3);
+    border-radius: 4px;
+    height: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .recovery-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.6s ease;
+    border-radius: 4px;
+  }
+  .recovery-bar-label {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 10px;
+    color: #fff;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.35);
+  }
+
+  /* ── 가정 노트 ── */
+  .assumption-note {
+    background: rgba(29,78,216,0.05);
+    border: 1px solid rgba(29,78,216,0.15);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    font-size: 12px;
+    color: var(--muted2);
+    line-height: 1.7;
+    margin-top: 20px;
+  }
+  .assumption-note strong { color: var(--accent); font-weight: 500; }
+  .assumption-note.teal {
+    background: rgba(21,163,74,0.05);
+    border-color: rgba(21,163,74,0.2);
+    border-left-color: var(--teal);
+  }
+  .assumption-note.teal strong { color: var(--teal); }
+
+  /* ── 테이블 ── */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    font-size: 12px;
+  }
+  .data-table th, .data-table td {
+    padding: 10px 12px;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table th:first-child, .data-table td:first-child {
+    text-align: left;
+  }
+  .data-table th {
+    color: var(--muted);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 10px;
+  }
+  .data-table tbody tr:hover { background: var(--bg3); }
+  .data-table .row-total {
+    background: var(--bg3);
+    font-weight: 500;
+  }
+  .data-table .row-total td { color: var(--text); }
+
+  /* ── 결과 박스 ── */
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+  .result-box {
+    background: var(--bg3);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .result-box .lbl {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .result-box .val {
+    font-family: 'Archivo', sans-serif; font-weight: 800;
+    font-size: 22px;
+    margin-top: 4px;
+    line-height: 1;
+  }
+
+  /* ── 36개월 로드맵 ── */
+  .timeline { position: relative; }
+  .tl-month {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 0 24px;
+  }
+  .tl-month-label {
+    text-align: right;
+    padding-top: 18px;
+  }
+  .tl-month-num {
+    font-family: 'Archivo', sans-serif; font-weight: 800;
+    font-size: 28px;
+    color: var(--muted);
+    line-height: 1;
+  }
+  .tl-month-text {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .tl-right {
+    border-left: 1px solid var(--border);
+    padding: 18px 0 18px 28px;
+    position: relative;
+  }
+  .tl-right::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: 24px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--border-bright);
+    transition: background 0.2s;
+  }
+  .tl-month:hover .tl-right::before { background: var(--accent); }
+  .tl-phase {
+    display: inline-block;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .phase-prep { background: rgba(107,106,101,0.2); color: var(--muted2); border: 1px solid var(--border); }
+  .phase-y1 { background: rgba(14,65,148,0.18); color: #1d4ed8; border: 1px solid rgba(14,65,148,0.4); }
+  .phase-y2 { background: rgba(21,163,74,0.12); color: var(--teal); border: 1px solid rgba(21,163,74,0.25); }
+  .phase-y3 { background: rgba(124,58,237,0.12); color: var(--purple); border: 1px solid rgba(124,58,237,0.25); }
+  .tl-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .tl-tasks {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .tl-tasks li {
+    font-size: 12px;
+    color: var(--muted2);
+    padding-left: 14px;
+    position: relative;
+  }
+  .tl-tasks li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--muted);
+    font-size: 10px;
+  }
+  .tl-kpi {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .kpi-chip {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    background: var(--bg3);
+    color: var(--muted2);
+    border: 1px solid var(--border);
+  }
+  .kpi-chip.highlight {
+    color: var(--accent);
+    border-color: rgba(29,78,216,0.25);
+    background: rgba(29,78,216,0.06);
+  }
+
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 2px; }
+
+  @media (max-width: 768px) {
+    header, .tabs, main { padding-left: 20px; padding-right: 20px; }
+    .grid-2, .grid-3, .grid-4, .campus-grid { grid-template-columns: 1fr; }
+    .result-grid { grid-template-columns: 1fr 1fr; }
+    .slider-row { flex-wrap: wrap; }
+    .slider-label { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">스비컴<span>.</span></div>
+    <div class="tagline">3 Campus Launch · ERICA · 신안산대 · 서울예대</div>
+  </div>
+  <div class="badge">VER. 5.0</div>
+</header>
+
+<nav class="tabs">
+  <div class="tab active" onclick="showTab(event,'overview')">🏫 3캠퍼스 개요</div>
+  <div class="tab" onclick="showTab(event,'sim')">📊 3년 수익 시뮬</div>
+  <div class="tab" onclick="showTab(event,'roadmap')">📅 36개월 로드맵</div>
+  <div class="tab" onclick="showTab(event,'lean')">💰 수익 모델 v5</div>
+</nav>
+
+<main>
+
+<!-- ══════════════════════════════════════
+     TAB 1: 3캠퍼스 개요
+══════════════════════════════════════ -->
+<section id="tab-overview" class="section active">
+  <div class="section-title">3캠퍼스 동시 런칭 전략</div>
+  <div class="section-desc">앱 개발비 분산 회수 + 단위 경제학 동시 검증 + 캠퍼스간 운영 비교 데이터 확보</div>
+
+  <div class="campus-grid">
+    <div class="campus-card hyu">
+      <div class="launch-tag">PILOT · 4M</div>
+      <div class="campus-name">한양대학교 ERICA</div>
+      <div class="campus-name-en">HYU ERICA · ANSAN</div>
+      <div class="campus-stat"><span>재학생 수</span><span>약 11,000명</span></div>
+      <div class="campus-stat"><span>예상 SOM</span><span>약 4,400명</span></div>
+      <div class="campus-stat"><span>핵심 제휴 카페</span><span>4곳 (정문·중앙)</span></div>
+      <div class="campus-stat"><span>지리 특성</span><span>안산 캠퍼스 단지형</span></div>
+      <div class="campus-stat"><span>1순위 런칭</span><span>4월</span></div>
+    </div>
+
+    <div class="campus-card shi">
+      <div class="launch-tag">PHASE 2 · 6M</div>
+      <div class="campus-name">신안산대학교</div>
+      <div class="campus-name-en">SHINANSAN UNIV.</div>
+      <div class="campus-stat"><span>재학생 수</span><span>약 8,500명</span></div>
+      <div class="campus-stat"><span>예상 SOM</span><span>약 3,400명</span></div>
+      <div class="campus-stat"><span>핵심 제휴 카페</span><span>3곳 (정문·후문)</span></div>
+      <div class="campus-stat"><span>지리 특성</span><span>시흥캠퍼스 인접</span></div>
+      <div class="campus-stat"><span>2순위 런칭</span><span>6월</span></div>
+    </div>
+
+    <div class="campus-card sai">
+      <div class="launch-tag">PHASE 3 · 9M</div>
+      <div class="campus-name">서울예술대학교</div>
+      <div class="campus-name-en">SEOUL INSTITUTE OF THE ARTS</div>
+      <div class="campus-stat"><span>재학생 수</span><span>약 3,800명</span></div>
+      <div class="campus-stat"><span>예상 SOM</span><span>약 1,500명</span></div>
+      <div class="campus-stat"><span>핵심 제휴 카페</span><span>3곳 (정문 라인)</span></div>
+      <div class="campus-stat"><span>지리 특성</span><span>안산 예술인 캠퍼스</span></div>
+      <div class="campus-stat"><span>3순위 런칭</span><span>9월</span></div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="gap:20px">
+    <div class="card">
+      <div class="card-label">💡 왜 이 3개 캠퍼스인가</div>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:14px;margin-top:14px">
+        <li style="display:flex;gap:12px;font-size:13px;color:var(--muted2);line-height:1.7">
+          <span style="color:var(--accent);font-weight:500;flex-shrink:0">①</span>
+          <span><strong style="color:var(--text)">지리적 인접성</strong> — ERICA·신안산대 모두 안산 권역, 서울예대도 안산. 한 운영팀이 3개 캠퍼스를 동시 커버 가능해 인건비 효율 극대화.</span>
+        </li>
+        <li style="display:flex;gap:12px;font-size:13px;color:var(--muted2);line-height:1.7">
+          <span style="color:var(--accent);font-weight:500;flex-shrink:0">②</span>
+          <span><strong style="color:var(--text)">사이즈 다양성</strong> — 종합대(ERICA) / 전문대(신안산대) / 예술대(서울예대) 운영 환경이 달라 알고리즘 튜닝 데이터 다양성 확보.</span>
+        </li>
+        <li style="display:flex;gap:12px;font-size:13px;color:var(--muted2);line-height:1.7">
+          <span style="color:var(--accent);font-weight:500;flex-shrink:0">③</span>
+          <span><strong style="color:var(--text)">앱 개발비 분산</strong> — 5천만원 개발비를 1개 캠퍼스가 회수하면 BEP 18개월+, 3개 캠퍼스 분산 시 12개월 이내 가능.</span>
+        </li>
+        <li style="display:flex;gap:12px;font-size:13px;color:var(--muted2);line-height:1.7">
+          <span style="color:var(--accent);font-weight:500;flex-shrink:0">④</span>
+          <span><strong style="color:var(--text)">학기 리듬 동기화</strong> — 3개 모두 동일 학사일정 → 시즌 마케팅 일괄 진행, 운영 표준화 용이.</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-label">⚠️ 현실적 가정 (보수적 추정)</div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>가정 항목</th>
+            <th>1개월</th>
+            <th>6개월</th>
+            <th>12개월</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>ERICA 구독자</td><td>15명</td><td>70명</td><td>140명</td></tr>
+          <tr><td>신안산대 구독자</td><td>—</td><td>20명</td><td>80명</td></tr>
+          <tr><td>서울예대 구독자</td><td>—</td><td>—</td><td>40명</td></tr>
+          <tr class="row-total"><td>전체 구독자</td><td>15명</td><td>90명</td><td>260명</td></tr>
+          <tr><td>DAU (구독자 1.6배)</td><td>24명</td><td>144명</td><td>416명</td></tr>
+          <tr><td>월 주문 (1.2건/일×22일)</td><td>633건</td><td>3,800건</td><td>10,985건</td></tr>
+          <tr><td style="color:var(--teal)">목표 매칭 성공률</td><td style="color:var(--teal)">92%</td><td style="color:var(--teal)">95%</td><td style="color:var(--teal)">97%</td></tr>
+        </tbody>
+      </table>
+      <div style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6">
+        단일 카페 매칭 + 핵심 위치 카페 3~4개 집중으로 매칭 성공률 95%+ 안착 가능.
+      </div>
+    </div>
+  </div>
+
+  <div class="assumption-note teal" style="margin-top:20px">
+    <strong>핵심 인사이트:</strong> 3캠퍼스 동시 운영의 진짜 가치는 매출 3배가 아니라 <strong>고정비(앱 개발·서버·본사) 분산</strong>입니다. 캠퍼스당 변동비는 비례 증가하지만 고정비는 동일하므로, 캠퍼스 추가 시마다 영업 레버리지가 작동해 캠퍼스당 BEP 도달 속도가 빨라집니다.
+  </div>
+
+  <!-- 카페 전략 + 매칭 시스템 -->
+  <div style="margin-top:40px">
+    <div class="section-title" style="font-size:22px">제휴 카페 전략 · 단일 카페 매칭</div>
+    <div class="section-desc">매칭 성공률을 극대화하는 단순화 전략 + 카페 수수료 Phase별 도입</div>
+  </div>
+
+  <div class="grid-2" style="gap:20px">
+    <div class="card">
+      <div class="card-label">🎯 단일 카페 매칭 전략</div>
+      <div style="font-size:13px;color:var(--muted2);line-height:1.7;margin-top:12px">
+        한 파티는 <strong style="color:var(--accent)">반드시 하나의 카페에서만 픽업</strong>. 픽업 당번이 여러 카페를 거치지 않아 동선이 깔끔하고, 매칭 알고리즘도 단순해서 성공률이 극대화됩니다.
+      </div>
+      <table class="data-table" style="margin-top:16px">
+        <thead>
+          <tr>
+            <th>구분</th>
+            <th>단일 카페 매칭</th>
+            <th>다중 카페 매칭</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>매칭 성공률</td><td style="color:var(--green)">92~95%</td><td style="color:var(--red)">68~75%</td></tr>
+          <tr><td>픽업 동선</td><td style="color:var(--green)">단순</td><td style="color:var(--red)">복잡</td></tr>
+          <tr><td>알고리즘 복잡도</td><td style="color:var(--green)">낮음</td><td style="color:var(--red)">높음</td></tr>
+          <tr><td>메뉴 선택 폭</td><td>제한적</td><td>넓음</td></tr>
+          <tr><td>초기 운영 적합성</td><td style="color:var(--green)">최적</td><td>—</td></tr>
+        </tbody>
+      </table>
+      <div style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6">
+        다중 카페 매칭은 Phase 3(Y3 후반) 이후 캠퍼스당 사용자 300명+ 도달 시 점진 도입 검토.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">💰 카페 수수료 Phase별 도입</div>
+      <div style="font-size:13px;color:var(--muted2);line-height:1.7;margin-top:12px">
+        초기엔 카페가 약자가 아닌 갑입니다. 관계 형성 → 입증 → 수수료 도입 단계로 점진적 협상.
+      </div>
+      <table class="data-table" style="margin-top:16px">
+        <thead>
+          <tr>
+            <th>Phase</th>
+            <th>기간</th>
+            <th>카페 비용 모델</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong style="color:var(--text)">Phase 1</strong><br><span style="font-size:10px;color:var(--muted)">관계 형성</span></td>
+            <td>Y1 (1~12M)</td>
+            <td style="color:var(--green)">완전 무료<br><span style="font-size:10px;color:var(--muted)">+ 매출 증대만 제공</span></td>
+          </tr>
+          <tr>
+            <td><strong style="color:var(--text)">Phase 2</strong><br><span style="font-size:10px;color:var(--muted)">가치 입증</span></td>
+            <td>Y2 (13~24M)</td>
+            <td class="accent">월 입점비<br><span style="font-size:10px;color:var(--muted)">5~10만원/카페</span></td>
+          </tr>
+          <tr>
+            <td><strong style="color:var(--text)">Phase 3</strong><br><span style="font-size:10px;color:var(--muted)">양면 시장 BM</span></td>
+            <td>Y3 (25M+)</td>
+            <td class="teal">입점비 + 중개수수료<br><span style="font-size:10px;color:var(--muted)">음료가의 5~8%</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6">
+        Y1엔 카페 협상 자체를 깨지 않는 게 우선. Y3 이르러서야 진짜 양면 시장 플랫폼 BM 완성.
+      </div>
+    </div>
+  </div>
+
+  <div class="assumption-note" style="margin-top:20px">
+    <strong>왜 카페 수가 적은 게 더 강한가:</strong> 3~4개 카페로 좁히면 ① 모든 카페가 캠퍼스 핵심 동선상에 위치 → 픽업 효율 극대화 ② 각 카페에 충분한 주문 볼륨 집중 → 카페 입장에서도 우리 플랫폼 의존도 상승 → Y2부터 입점비 협상 유리 ③ 운영팀이 소수 카페와 깊은 관계 유지 가능 → 메뉴/재고/POS 연동 안정화 ④ 매칭 알고리즘이 단순해져서 개발·유지보수 비용 절감.
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     TAB 2: 3년 수익 시뮬
+══════════════════════════════════════ -->
+<section id="tab-sim" class="section">
+  <div class="section-title">3년 수익 시뮬레이션</div>
+  <div class="section-desc">36개월 로드맵과 완전히 동기화된 시뮬레이터. 캠퍼스별 런칭 시점·구독자 ramp-up까지 반영.</div>
+
+  <div class="grid-4" style="margin-bottom:24px">
+    <div class="card">
+      <div class="card-label">36개월 누적 매출</div>
+      <div class="card-value accent" id="kpi-cum-rev">—</div>
+      <div class="card-sub" id="kpi-cum-rev-sub">—</div>
+    </div>
+    <div class="card">
+      <div class="card-label">36개월 누적 순이익</div>
+      <div class="card-value" id="kpi-cum-profit">—</div>
+      <div class="card-sub" id="kpi-margin-avg">—</div>
+    </div>
+    <div class="card">
+      <div class="card-label">BEP 도달 월</div>
+      <div class="card-value teal" id="kpi-bep">—</div>
+      <div class="card-sub">단월 흑자 전환 시점</div>
+    </div>
+    <div class="card">
+      <div class="card-label">개발비 회수 월</div>
+      <div class="card-value purple" id="kpi-recovery">—</div>
+      <div class="card-sub" id="kpi-recovery-sub">앱 5천만 + 초기 1억</div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="gap:20px;margin-bottom:24px">
+    <div class="sim-panel">
+      <div class="sim-title">📐 조정 가능 변수</div>
+
+      <div class="slider-row">
+        <div class="slider-label">구독료 (원/월)<span>딜리버리 패스 단가</span></div>
+        <input type="range" id="s-subprice" min="2900" max="9900" step="1000" value="4900" oninput="calc()">
+        <div class="slider-val" id="v-subprice">4,900</div>
+      </div>
+      <div class="slider-row">
+        <div class="slider-label">건당 수수료 (원)<span>플랫폼 수취 + 마진 핵심 변수</span></div>
+        <input type="range" id="s-fee" min="500" max="1500" step="50" value="900" oninput="calc()">
+        <div class="slider-val" id="v-fee">900</div>
+      </div>
+      <div class="slider-row">
+        <div class="slider-label">포인트 원가율 (%)<span>액면 대비 카페 정산률</span></div>
+        <input type="range" id="s-point-cost" min="20" max="60" step="5" value="35" oninput="calc()">
+        <div class="slider-val" id="v-point-cost">35%</div>
+      </div>
+      <div class="slider-row">
+        <div class="slider-label">포인트 소멸율 (%)<span>30일 미사용 소멸 비율</span></div>
+        <input type="range" id="s-expire" min="5" max="50" step="5" value="25" oninput="calc()">
+        <div class="slider-val" id="v-expire">25%</div>
+      </div>
+      <div class="slider-row">
+        <div class="slider-label">초기 침투 속도 (%)<span>예상 SOM 대비 첫 학기 가입률</span></div>
+        <input type="range" id="s-penetration" min="0.5" max="5" step="0.5" value="1.5" oninput="calc()">
+        <div class="slider-val" id="v-penetration">1.5%</div>
+      </div>
+      <div class="slider-row">
+        <div class="slider-label">월 자연성장률 (%)<span>입소문·재참여 효과</span></div>
+        <input type="range" id="s-growth" min="3" max="25" step="1" value="10" oninput="calc()">
+        <div class="slider-val" id="v-growth">10%</div>
+      </div>
+      <div class="slider-row">
+        <div class="slider-label">앱 개발비 (만원, 1회성)<span>MVP 외주 또는 팀 인건비</span></div>
+        <input type="range" id="s-app-cost" min="2000" max="8000" step="500" value="5000" oninput="calc()">
+        <div class="slider-val" id="v-app-cost">5,000만</div>
+      </div>
+      <div class="slider-row">
+        <div class="slider-label">월 고정비 Y1 (만원)<span>서버·마케팅·운영 (인건비 외)</span></div>
+        <input type="range" id="s-fixed-y1" min="100" max="500" step="20" value="180" oninput="calc()">
+        <div class="slider-val" id="v-fixed-y1">180만</div>
+      </div>
+
+      <div class="result-grid">
+        <div class="result-box">
+          <div class="lbl">Y1 매출</div>
+          <div class="val accent" id="r-y1-rev">—</div>
+        </div>
+        <div class="result-box">
+          <div class="lbl">Y1 순이익</div>
+          <div class="val" id="r-y1-profit">—</div>
+        </div>
+        <div class="result-box">
+          <div class="lbl">Y1 BEP 월</div>
+          <div class="val teal" id="r-y1-bep">—</div>
+        </div>
+        <div class="result-box">
+          <div class="lbl">Y2 매출</div>
+          <div class="val accent" id="r-y2-rev">—</div>
+        </div>
+        <div class="result-box">
+          <div class="lbl">Y2 순이익</div>
+          <div class="val" id="r-y2-profit">—</div>
+        </div>
+        <div class="result-box">
+          <div class="lbl">Y2 영업이익률</div>
+          <div class="val teal" id="r-y2-margin">—</div>
+        </div>
+        <div class="result-box">
+          <div class="lbl">Y3 매출</div>
+          <div class="val accent" id="r-y3-rev">—</div>
+        </div>
+        <div class="result-box">
+          <div class="lbl">Y3 순이익</div>
+          <div class="val" id="r-y3-profit">—</div>
+        </div>
+        <div class="result-box">
+          <div class="lbl">Y3 영업이익률</div>
+          <div class="val teal" id="r-y3-margin">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div class="chart-wrap">
+        <div class="chart-title">📈 36개월 월별 매출·순이익</div>
+        <div class="bar-chart" id="monthly-chart">
+          <div class="cum-divider" style="left:33.3%"></div>
+          <div class="cum-divider" style="left:66.6%"></div>
+          <div class="cum-label" style="left:16.65%">YEAR 1</div>
+          <div class="cum-label" style="left:50%">YEAR 2</div>
+          <div class="cum-label" style="left:83.3%">YEAR 3</div>
+        </div>
+        <div style="display:flex;gap:2px;margin-top:4px" id="month-labels"></div>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>매출</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--teal)"></div>순이익</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>적자</div>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <div class="chart-title">💰 초기 투자비 회수 현황</div>
+        <div style="margin-top:10px;font-size:12px;color:var(--muted2);line-height:1.6">
+          초기 1회성 투자(앱 개발 + 초기 마케팅·런칭 비용)를 누적 순이익으로 회수하는 진행률
+        </div>
+        <div class="recovery-row">
+          <div style="font-size:11px;color:var(--muted2);width:80px">12개월 시점</div>
+          <div class="recovery-bar-track">
+            <div class="recovery-bar-fill" id="rec-12" style="width:0%"></div>
+            <div class="recovery-bar-label" id="rec-12-lbl">—</div>
+          </div>
+        </div>
+        <div class="recovery-row">
+          <div style="font-size:11px;color:var(--muted2);width:80px">24개월 시점</div>
+          <div class="recovery-bar-track">
+            <div class="recovery-bar-fill" id="rec-24" style="width:0%"></div>
+            <div class="recovery-bar-label" id="rec-24-lbl">—</div>
+          </div>
+        </div>
+        <div class="recovery-row">
+          <div style="font-size:11px;color:var(--muted2);width:80px">36개월 시점</div>
+          <div class="recovery-bar-track">
+            <div class="recovery-bar-fill" id="rec-36" style="width:0%"></div>
+            <div class="recovery-bar-label" id="rec-36-lbl">—</div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:14px;line-height:1.6;padding-top:12px;border-top:1px solid var(--border)">
+          <span style="color:var(--accent)">100% 도달 = 손익 회복 완료</span> · 이후 누적 순이익 = 진짜 수익
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-wrap">
+    <div class="chart-title">📊 캠퍼스별 월별 구독자 성장</div>
+    <div id="campus-growth-chart" style="height:240px;display:flex;align-items:flex-end;gap:1px;margin-top:16px"></div>
+    <div class="chart-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--hyu)"></div>한양대 ERICA</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--shi)"></div>신안산대</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--sai)"></div>서울예대</div>
+    </div>
+  </div>
+
+  <div class="assumption-note" style="margin-top:20px">
+    <strong>현실성 가정 상세 (v4):</strong> ① 초기 구독자 침투율 1.5%는 학생 대상 구독 서비스의 일반적 신규 진입 시 첫 학기 침투율. ② 자연 성장률 10%/월은 입소문·재참여 효과 (학기 중 기준, 방학 -50%). ③ 학기 리듬 반영: 3·4·9·10월 성장 가속, 1·2·7·8월 정체 또는 후퇴. ④ 구독자 1명당 DAU 1.6배 가정. ⑤ <strong>제휴 카페: ERICA 4곳 / 신안산·서울예 각 3곳 (접근성 최고 위치, 단일 카페 매칭)</strong>. ⑥ <strong>카페 수수료: Y1 무료 / Y2 카페당 월 7만원 입점비 / Y3 카페당 월 10만원 + 음료가 6% 중개수수료</strong>. ⑦ 평균 음료가 4,000원 가정. ⑧ 광고 매출은 캠퍼스당 DAU 200명 도달 후 시작. ⑨ 인건비는 Y1 100% 학생 무급 또는 지원금 흡수, Y2 정규직 3명, Y3 12명 가정.
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     TAB 3: 36개월 로드맵
+══════════════════════════════════════ -->
+<section id="tab-roadmap" class="section">
+  <div class="section-title">36개월 실행 로드맵</div>
+  <div class="section-desc">시뮬레이터의 매월 가정값과 정확히 동일. 캠퍼스별 런칭 시점이 시뮬레이션에 그대로 반영됩니다.</div>
+
+  <div class="timeline" id="timeline-wrap"></div>
+</section>
+
+<!-- ══════════════════════════════════════
+     TAB 4: 수익 모델 v5 (구간 무료 · 린 비용)
+══════════════════════════════════════ -->
+<section id="tab-lean" class="section">
+  <div class="section-title">수익 모델 v5 · 구간 무료 + 누적 손익</div>
+  <div class="section-desc">딜리버리 패스(월 N건 무료 + 초과분 과금) 가격 모델 + 린 비용구조(초기 1,800만 · 월 고정비 80만 · 마케팅 50~80만 · 확보 자금 1,500만) 기준. 보수적 3캠퍼스 램프(70→200→500→1,000명)로 계산하며, 개요·시뮬 탭의 공격적 시나리오와는 별개의 보수 케이스입니다.</div>
+
+  <div class="grid-4" style="margin-bottom:24px">
+    <div class="card"><div class="card-label">흑자 전환 (단월)</div><div class="card-value teal" id="lk-be">—</div><div class="card-sub">월 순이익 ≥ 0 도달</div></div>
+    <div class="card"><div class="card-label">초기 투자금 회수</div><div class="card-value purple" id="lk-rec">—</div><div class="card-sub">누적 손익 0 돌파 (1,800만)</div></div>
+    <div class="card"><div class="card-label">3년차 월 순이익</div><div class="card-value" id="lk-net">—</div><div class="card-sub">36개월차 기준</div></div>
+    <div class="card"><div class="card-label">3년 누적 순이익</div><div class="card-value" id="lk-cum">—</div><div class="card-sub">초기 투자 차감 후</div></div>
+  </div>
+
+  <div class="grid-4" style="margin-bottom:24px">
+    <div class="card"><div class="card-label">건당 마진</div><div class="card-value accent" id="le-unit">—</div><div class="card-sub">초과 수수료 − 포인트 원가</div></div>
+    <div class="card"><div class="card-label">1인 월 매출</div><div class="card-value" id="le-rev">—</div><div class="card-sub">구독료 + 초과분 수수료</div></div>
+    <div class="card"><div class="card-label">1인 월 기여이익</div><div class="card-value" id="le-marg">—</div><div class="card-sub">변동비 차감</div></div>
+    <div class="card"><div class="card-label">연 ARPU</div><div class="card-value teal" id="le-arpu">—</div><div class="card-sub">구독자 1인 연 매출</div></div>
+  </div>
+
+  <div class="grid-2" style="gap:20px;margin-bottom:24px">
+    <div class="sim-panel">
+      <div class="sim-title">📐 조정 가능 변수</div>
+      <div class="slider-row"><div class="slider-label">구독료 (원/월)<span>딜리버리 패스 단가</span></div><input type="range" id="l-fee" min="3900" max="6900" step="100" value="4900" oninput="calcLean()"><div class="slider-val" id="lv-fee">4,900</div></div>
+      <div class="slider-row"><div class="slider-label">무료 배달 건수 (월)<span>구간 무료 한도</span></div><input type="range" id="l-cap" min="0" max="20" step="1" value="10" oninput="calcLean()"><div class="slider-val" id="lv-cap">10건</div></div>
+      <div class="slider-row"><div class="slider-label">초과분 수수료 (원)<span>무료 한도 초과 건당</span></div><input type="range" id="l-over" min="0" max="1200" step="100" value="800" oninput="calcLean()"><div class="slider-val" id="lv-over">800</div></div>
+      <div class="slider-row"><div class="slider-label">평균 월 주문 (1인)<span>구독자 1인 월 주문 잔수</span></div><input type="range" id="l-avg" min="5" max="30" step="1" value="17" oninput="calcLean()"><div class="slider-val" id="lv-avg">17잔</div></div>
+      <div class="slider-row"><div class="slider-label">배달 포인트 원가 (원/건)<span>픽업 당번 보상 원가</span></div><input type="range" id="l-pt" min="100" max="300" step="1" value="163" oninput="calcLean()"><div class="slider-val" id="lv-pt">163원</div></div>
+      <div class="slider-row"><div class="slider-label">음료 평균가 (원)<span>Y3 거래수수료 6% 기준</span></div><input type="range" id="l-dp" min="1500" max="4000" step="100" value="2500" oninput="calcLean()"><div class="slider-val" id="lv-dp">2,500</div></div>
+      <div class="slider-row"><div class="slider-label">월 마케팅비 (만원)<span>고정비 80만에 추가</span></div><input type="range" id="l-mk" min="500000" max="800000" step="50000" value="650000" oninput="calcLean()"><div class="slider-val" id="lv-mk">65만</div></div>
+      <div class="slider-row" style="align-items:center"><div class="slider-label">카페 수익 포함<span>Y2 입점비 · Y3 수수료</span></div><label style="display:inline-flex;align-items:center;justify-content:center;cursor:pointer"><input type="checkbox" id="l-cafe" checked onchange="calcLean()" style="width:18px;height:18px;accent-color:var(--accent);cursor:pointer"></label><div class="slider-val" id="lv-cafe">ON</div></div>
+    </div>
+
+    <div class="chart-wrap">
+      <div class="chart-title">📈 36개월 매출 · 누적 순이익</div>
+      <div style="position:relative;width:100%;height:340px;margin-top:8px"><canvas id="lean-chart" role="img" aria-label="36개월 월 매출과 누적 순이익 곡선. 누적 순이익은 초기 투자로 마이너스에서 시작해 0을 지나며 투자를 회수.">36개월 매출·누적 순이익 곡선</canvas></div>
+      <div class="chart-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>월 매출 (좌축)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>누적 순이익 (우축)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>확보 자금 한도</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="assumption-note" id="l-runway" style="margin-bottom:16px">—</div>
+  <div class="assumption-note">
+    <strong>가정 (v5 린 모델):</strong> ① 구독료 4,900원 + 월 10건 무료배달, 초과분 800원/건(구간 무료 ②안). ② 배달 포인트 원가 163원/건(무료·유료 주문 모두 발생). ③ 평균 17잔/월. ④ <strong>초기 투자금 1,800만(1회성) · 월 고정비 80만 + 마케팅 50~80만 · 확보 자금 1,500만</strong>. ⑤ 구독자 램프: ERICA(4M)→신안산대(6M)→서울예대(9M), 70→200→500→1,000명. ⑥ 카페 수익: Y1 무료 / Y2 12곳 입점비 7만/월 / Y3 입점비 + 음료가 6% 거래수수료.
+  </div>
+</section>
+
+</main>
+
+<script>
+/* ─── UTILS ─── */
+function fmt(n) {
+  const abs = Math.abs(n);
+  const sign = n < 0 ? '-' : '';
+  if (abs >= 100000000) return sign + (abs/100000000).toFixed(2)+'억';
+  if (abs >= 10000000)  return sign + (abs/10000000).toFixed(1)+'천만';
+  if (abs >= 1000000)   return sign + (abs/10000).toFixed(0)+'만';
+  if (abs >= 10000)     return sign + (abs/10000).toFixed(1)+'만';
+  return Math.round(n).toLocaleString()+'원';
+}
+
+function showTab(ev, id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  ev.target.classList.add('active');
+  if(id==='lean' && typeof leanChart!=='undefined' && leanChart) leanChart.resize();
+}
+
+/* ─── 파티 보상 분포 (모든 시뮬에서 공유) ─── */
+const partyDistribution = [
+  { size: 2, ratio: 0.20, reward: 1500 },
+  { size: 3, ratio: 0.35, reward: 2000 },
+  { size: 4, ratio: 0.30, reward: 2500 },
+  { size: 5, ratio: 0.15, reward: 3000 },
+];
+const avgPartySize = partyDistribution.reduce((a, p) => a + p.size * p.ratio, 0);
+const avgRewardPerOrder = partyDistribution.reduce((a, p) => a + (p.reward / p.size) * p.ratio, 0);
+
+/* ─── 36개월 시나리오 (시뮬과 로드맵의 단일 출처) ─── */
+// 각 월별 [캠퍼스 활성 수, ERICA 구독자, 신안산대 구독자, 서울예대 구독자, 추가캠퍼스 평균구독자, 월광고매출(원), 월고정비 배율, 학기리듬]
+// 학기리듬: 1.0 = 평시, >1 = 성장가속, <1 = 정체 (방학)
+const scenario = (() => {
+  const arr = [];
+
+  // ─── YEAR 1 ───
+  // M1~3: 준비기 (구독자 0, 매출 0)
+  for (let m = 1; m <= 3; m++) {
+    arr.push({ month:m, year:1, hyu:0, shi:0, sai:0, extra:0, extraCount:0, ads:0, fixedMul:1.0, rhythm:0, prep:true });
+  }
+  // M4: ERICA 런칭 (학기 중)
+  arr.push({ month:4, year:1, hyu:15,  shi:0, sai:0, extra:0, extraCount:0, ads:0, fixedMul:1.0, rhythm:1.2 });
+  arr.push({ month:5, year:1, hyu:35,  shi:0, sai:0, extra:0, extraCount:0, ads:0, fixedMul:1.0, rhythm:1.3 });
+  // M6: 신안산대 런칭
+  arr.push({ month:6, year:1, hyu:55,  shi:8,  sai:0, extra:0, extraCount:0, ads:0, fixedMul:1.1, rhythm:1.2 });
+  // M7~8: 여름방학 (정체)
+  arr.push({ month:7, year:1, hyu:60,  shi:15, sai:0, extra:0, extraCount:0, ads:0, fixedMul:1.0, rhythm:0.5 });
+  arr.push({ month:8, year:1, hyu:65,  shi:22, sai:0, extra:0, extraCount:0, ads:0, fixedMul:1.0, rhythm:0.6 });
+  // M9: 2학기 + 서울예대 런칭
+  arr.push({ month:9, year:1, hyu:95,  shi:40, sai:10, extra:0, extraCount:0, ads:0, fixedMul:1.1, rhythm:1.4 });
+  arr.push({ month:10, year:1, hyu:120, shi:60, sai:22, extra:0, extraCount:0, ads:200000, fixedMul:1.1, rhythm:1.3 });
+  arr.push({ month:11, year:1, hyu:140, shi:75, sai:32, extra:0, extraCount:0, ads:300000, fixedMul:1.1, rhythm:1.2 });
+  arr.push({ month:12, year:1, hyu:145, shi:80, sai:38, extra:0, extraCount:0, ads:300000, fixedMul:1.0, rhythm:0.8 });
+
+  // ─── YEAR 2 ───
+  // 기존 3캠퍼스 + 신규 2캠퍼스 단계적 추가
+  arr.push({ month:13, year:2, hyu:155, shi:90, sai:45, extra:0, extraCount:0, ads:400000, fixedMul:2.0, rhythm:0.7 });
+  arr.push({ month:14, year:2, hyu:170, shi:100, sai:50, extra:0, extraCount:0, ads:400000, fixedMul:2.0, rhythm:1.0 });
+  arr.push({ month:15, year:2, hyu:195, shi:115, sai:58, extra:15, extraCount:1, ads:500000, fixedMul:2.2, rhythm:1.3 });
+  arr.push({ month:16, year:2, hyu:215, shi:130, sai:65, extra:30, extraCount:1, ads:600000, fixedMul:2.2, rhythm:1.2 });
+  arr.push({ month:17, year:2, hyu:230, shi:140, sai:72, extra:45, extraCount:2, ads:700000, fixedMul:2.4, rhythm:1.2 });
+  arr.push({ month:18, year:2, hyu:240, shi:150, sai:78, extra:65, extraCount:2, ads:800000, fixedMul:2.4, rhythm:1.0 });
+  // 여름방학
+  arr.push({ month:19, year:2, hyu:245, shi:155, sai:82, extra:75, extraCount:2, ads:800000, fixedMul:2.5, rhythm:0.6 });
+  arr.push({ month:20, year:2, hyu:250, shi:160, sai:85, extra:85, extraCount:2, ads:900000, fixedMul:2.5, rhythm:0.7 });
+  // 2학기
+  arr.push({ month:21, year:2, hyu:285, shi:185, sai:100, extra:120, extraCount:2, ads:1100000, fixedMul:2.6, rhythm:1.4 });
+  arr.push({ month:22, year:2, hyu:310, shi:205, sai:115, extra:150, extraCount:2, ads:1300000, fixedMul:2.6, rhythm:1.3 });
+  arr.push({ month:23, year:2, hyu:325, shi:220, sai:128, extra:175, extraCount:2, ads:1500000, fixedMul:2.7, rhythm:1.2 });
+  arr.push({ month:24, year:2, hyu:330, shi:230, sai:135, extra:195, extraCount:2, ads:1600000, fixedMul:2.5, rhythm:0.8 });
+
+  // ─── YEAR 3 ───
+  // 기존 5캠퍼스 + 신규 7캠퍼스 + 오피스 3개
+  arr.push({ month:25, year:3, hyu:340, shi:240, sai:140, extra:215, extraCount:2, ads:1800000, fixedMul:4.0, rhythm:0.8 });
+  arr.push({ month:26, year:3, hyu:355, shi:250, sai:145, extra:235, extraCount:5, ads:2200000, fixedMul:4.5, rhythm:1.1 });
+  arr.push({ month:27, year:3, hyu:380, shi:265, sai:155, extra:200, extraCount:7, ads:2800000, fixedMul:5.0, rhythm:1.4 });
+  arr.push({ month:28, year:3, hyu:400, shi:280, sai:165, extra:230, extraCount:8, ads:3500000, fixedMul:5.5, rhythm:1.3 });
+  arr.push({ month:29, year:3, hyu:415, shi:290, sai:170, extra:260, extraCount:9, ads:4500000, fixedMul:6.0, rhythm:1.3 });
+  arr.push({ month:30, year:3, hyu:425, shi:295, sai:175, extra:285, extraCount:10, ads:5500000, fixedMul:6.0, rhythm:1.0 });
+  arr.push({ month:31, year:3, hyu:430, shi:300, sai:178, extra:300, extraCount:10, ads:5800000, fixedMul:6.2, rhythm:0.7 });
+  arr.push({ month:32, year:3, hyu:435, shi:305, sai:180, extra:315, extraCount:11, ads:6200000, fixedMul:6.5, rhythm:0.8 });
+  arr.push({ month:33, year:3, hyu:465, shi:325, sai:195, extra:340, extraCount:12, ads:7500000, fixedMul:7.0, rhythm:1.4 });
+  arr.push({ month:34, year:3, hyu:490, shi:345, sai:210, extra:360, extraCount:12, ads:8500000, fixedMul:7.0, rhythm:1.3 });
+  arr.push({ month:35, year:3, hyu:510, shi:360, sai:220, extra:380, extraCount:12, ads:9500000, fixedMul:7.2, rhythm:1.2 });
+  arr.push({ month:36, year:3, hyu:520, shi:370, sai:225, extra:400, extraCount:12, ads:10500000, fixedMul:7.0, rhythm:1.0 });
+
+  return arr;
+})();
+
+/* ─── CALC ─── */
+function calc() {
+  const subprice   = +document.getElementById('s-subprice').value;
+  const fee        = +document.getElementById('s-fee').value;
+  const pointCost  = +document.getElementById('s-point-cost').value / 100;
+  const expireRate = +document.getElementById('s-expire').value / 100;
+  const penetration= +document.getElementById('s-penetration').value;
+  const growth     = +document.getElementById('s-growth').value;
+  const appCost    = +document.getElementById('s-app-cost').value * 10000;
+  const fixedY1    = +document.getElementById('s-fixed-y1').value * 10000;
+
+  document.getElementById('v-subprice').textContent   = subprice.toLocaleString();
+  document.getElementById('v-fee').textContent        = fee.toLocaleString();
+  document.getElementById('v-point-cost').textContent = Math.round(pointCost*100)+'%';
+  document.getElementById('v-expire').textContent     = Math.round(expireRate*100)+'%';
+  document.getElementById('v-penetration').textContent= penetration.toFixed(1)+'%';
+  document.getElementById('v-growth').textContent     = growth+'%';
+  document.getElementById('v-app-cost').textContent   = (appCost/10000).toFixed(0)+'만';
+  document.getElementById('v-fixed-y1').textContent   = (fixedY1/10000).toFixed(0)+'만';
+
+  // 픽업 당번 구독자 비율 → 가중 보상
+  const driverSubRatio = 0.40;
+  const boostedReward = avgRewardPerOrder * (driverSubRatio * 1.5 + (1 - driverSubRatio) * 1.0);
+  // 건당 포인트 원가
+  const pointCostPerOrder = boostedReward * pointCost * (1 - expireRate);
+  const unitMargin = fee - pointCostPerOrder;
+
+  // 침투율 + 자연 성장률에 따른 구독자 수 스케일링
+  // 시나리오의 기본 구독자 수는 penetration=1.5%, growth=10% 기준값.
+  const baseRefPenetration = 1.5;
+  const baseRefGrowth = 10;
+  // 스케일 팩터: 두 변수의 비율 (단순 선형)
+  const penFactor = penetration / baseRefPenetration;
+  // growth는 누적 효과 → 시나리오 자체가 10% 기준으로 짜여 있어, 변경 시 후반부에 큰 영향
+  const growthFactor = Math.pow(growth / baseRefGrowth, 0.7);
+
+  // 월별 계산
+  const monthly = [];
+  let cumProfit = 0;
+  let cumRev = 0;
+  let bepMonth = '—';
+  let recoveryMonth = '—';
+  const initialInvestment = appCost + 2000 * 10000; // 앱 + 초기 마케팅·런칭 2천
+
+  scenario.forEach(s => {
+    if (s.prep) {
+      // 준비기: 매출 0, 비용은 고정비의 일부만 (앱 개발 진행 중)
+      const cost = fixedY1 * 0.6;
+      const profit = -cost;
+      cumProfit += profit;
+      cumRev += 0;
+      monthly.push({ month: s.month, year: s.year, rev: 0, cost: cost, profit: profit, cumProfit: cumProfit, subs: 0, prep: true });
+      return;
+    }
+
+    // 캠퍼스별 구독자 (침투율·성장률 보정 적용)
+    const hyuSubs   = Math.round(s.hyu   * penFactor * growthFactor);
+    const shiSubs   = Math.round(s.shi   * penFactor * growthFactor);
+    const saiSubs   = Math.round(s.sai   * penFactor * growthFactor);
+    const extraSubs = Math.round(s.extra * s.extraCount * penFactor * growthFactor);
+    const totalSubs = hyuSubs + shiSubs + saiSubs + extraSubs;
+
+    // DAU = 구독자 × 1.6 (비구독 단건 결제자 포함)
+    const totalDau = totalSubs * 1.6;
+    const orders = totalDau * 1.2 * 22;  // freq 1.2 × 22 영업일
+
+    // 매출
+    const subRev = totalSubs * subprice;
+    const feeRev = orders * fee;
+
+    // 캠퍼스별 카페 수: ERICA 4곳, 신안산·서울예대·기타 3곳
+    const cafesPerCampus = {
+      hyu: s.hyu > 0 ? 4 : 0,
+      shi: s.shi > 0 ? 3 : 0,
+      sai: s.sai > 0 ? 3 : 0,
+      extra: s.extraCount * 3,
+    };
+    const totalCafes = cafesPerCampus.hyu + cafesPerCampus.shi + cafesPerCampus.sai + cafesPerCampus.extra;
+    const totalCampusCount = (s.hyu>0?1:0) + (s.shi>0?1:0) + (s.sai>0?1:0) + s.extraCount;
+
+    // 카페 수수료 Phase별 도입
+    // Phase 1 (Y1): 무료
+    // Phase 2 (Y2): 입점비만 (카페당 월 7만원)
+    // Phase 3 (Y3): 입점비 (카페당 월 10만원) + 중개수수료 (음료가의 6%)
+    // 음료 평균가는 4,000원 가정
+    let cafeRev = 0;
+    let cafeCommission = 0;
+    if (s.year === 1) {
+      cafeRev = 0;  // Phase 1: 완전 무료
+    } else if (s.year === 2) {
+      cafeRev = totalCafes * 70000;  // Phase 2: 카페당 월 7만원 입점비
+    } else if (s.year === 3) {
+      cafeRev = totalCafes * 100000;  // Phase 3: 카페당 월 10만원
+      cafeCommission = orders * 4000 * 0.06;  // 6% 중개수수료 (음료가 4,000원 기준)
+    }
+
+    const adsRev = s.ads;
+    const totalRev = subRev + feeRev + cafeRev + cafeCommission + adsRev;
+
+    // 비용
+    const pCost = orders * pointCostPerOrder;
+    // 고정비: Y1 기본값 × fixedMul × 학기 리듬은 마케팅 비용에만 영향 (×0.85~1.15)
+    const fixed = fixedY1 * s.fixedMul;
+    const totalCost = pCost + fixed;
+
+    const profit = totalRev - totalCost;
+    cumProfit += profit;
+    cumRev += totalRev;
+
+    // BEP: 단월 흑자 첫 도달
+    if (bepMonth === '—' && profit >= 0 && !s.prep) {
+      bepMonth = s.month + 'M';
+    }
+    // 초기 투자비 회수: cumProfit이 initialInvestment를 넘는 시점
+    if (recoveryMonth === '—' && cumProfit >= initialInvestment) {
+      recoveryMonth = s.month + 'M';
+    }
+
+    monthly.push({ month: s.month, year: s.year, rev: totalRev, cost: totalCost, profit: profit, cumProfit: cumProfit, subs: totalSubs, hyu: hyuSubs, shi: shiSubs, sai: saiSubs, extra: extraSubs, prep: false });
+  });
+
+  // Year별 집계
+  const yearAgg = { 1:{rev:0,profit:0,bep:'—'}, 2:{rev:0,profit:0}, 3:{rev:0,profit:0} };
+  monthly.forEach(m => {
+    yearAgg[m.year].rev += m.rev;
+    yearAgg[m.year].profit += m.profit;
+  });
+  // Y1 BEP만 따로
+  for (const m of monthly) {
+    if (m.year === 1 && m.profit >= 0 && !m.prep && yearAgg[1].bep === '—') {
+      yearAgg[1].bep = m.month + 'M';
+      break;
+    }
+  }
+
+  // KPI 카드
+  document.getElementById('kpi-cum-rev').textContent = fmt(cumRev);
+  document.getElementById('kpi-cum-rev-sub').textContent = `Y1 ${fmt(yearAgg[1].rev)} + Y2 ${fmt(yearAgg[2].rev)} + Y3 ${fmt(yearAgg[3].rev)}`;
+  const netProfit = cumProfit - initialInvestment;
+  const profitEl = document.getElementById('kpi-cum-profit');
+  profitEl.textContent = fmt(netProfit);
+  profitEl.className = 'card-value ' + (netProfit >= 0 ? 'green' : 'red');
+  const avgMargin = cumRev > 0 ? (cumProfit / cumRev * 100) : 0;
+  document.getElementById('kpi-margin-avg').textContent = '초기투자(' + fmt(initialInvestment) + ') 차감 후';
+  document.getElementById('kpi-bep').textContent = bepMonth;
+  document.getElementById('kpi-recovery').textContent = recoveryMonth;
+  document.getElementById('kpi-recovery-sub').textContent = `초기투자 ${fmt(initialInvestment)} 회수`;
+
+  // 결과 박스 (Year별)
+  document.getElementById('r-y1-rev').textContent = fmt(yearAgg[1].rev);
+  document.getElementById('r-y1-profit').textContent = fmt(yearAgg[1].profit);
+  document.getElementById('r-y1-profit').style.color = yearAgg[1].profit >= 0 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('r-y1-bep').textContent = yearAgg[1].bep;
+  document.getElementById('r-y2-rev').textContent = fmt(yearAgg[2].rev);
+  document.getElementById('r-y2-profit').textContent = fmt(yearAgg[2].profit);
+  document.getElementById('r-y2-profit').style.color = yearAgg[2].profit >= 0 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('r-y2-margin').textContent = (yearAgg[2].rev > 0 ? (yearAgg[2].profit/yearAgg[2].rev*100).toFixed(1) : '0') + '%';
+  document.getElementById('r-y3-rev').textContent = fmt(yearAgg[3].rev);
+  document.getElementById('r-y3-profit').textContent = fmt(yearAgg[3].profit);
+  document.getElementById('r-y3-profit').style.color = yearAgg[3].profit >= 0 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('r-y3-margin').textContent = (yearAgg[3].rev > 0 ? (yearAgg[3].profit/yearAgg[3].rev*100).toFixed(1) : '0') + '%';
+
+  // 회수율 바
+  const cum12 = monthly[11].cumProfit;
+  const cum24 = monthly[23].cumProfit;
+  const cum36 = monthly[35].cumProfit;
+  const rec12pct = Math.max(0, Math.min(100, cum12 / initialInvestment * 100));
+  const rec24pct = Math.max(0, Math.min(100, cum24 / initialInvestment * 100));
+  const rec36pct = Math.max(0, Math.min(100, cum36 / initialInvestment * 100));
+  document.getElementById('rec-12').style.width = rec12pct + '%';
+  document.getElementById('rec-24').style.width = rec24pct + '%';
+  document.getElementById('rec-36').style.width = rec36pct + '%';
+  document.getElementById('rec-12-lbl').textContent = rec12pct.toFixed(0) + '% (' + fmt(cum12) + ')';
+  document.getElementById('rec-24-lbl').textContent = rec24pct.toFixed(0) + '% (' + fmt(cum24) + ')';
+  document.getElementById('rec-36-lbl').textContent = rec36pct.toFixed(0) + '% (' + fmt(cum36) + ')';
+
+  // 차트 그리기
+  drawMonthlyChart(monthly, bepMonth);
+  drawCampusGrowth(monthly);
+}
+
+function drawMonthlyChart(monthly, bepMonth) {
+  const chart = document.getElementById('monthly-chart');
+  const labelEl = document.getElementById('month-labels');
+  // 기존 막대만 제거 (cum-divider, cum-label은 유지)
+  Array.from(chart.querySelectorAll('.bar-group, .bep-marker')).forEach(el => el.remove());
+  labelEl.innerHTML = '';
+
+  const maxVal = Math.max(...monthly.map(m => Math.max(m.rev, Math.abs(m.profit)))) || 1;
+  const maxH = 200;
+
+  monthly.forEach((m, i) => {
+    const revH  = Math.max(1, m.rev    / maxVal * maxH);
+    const profH = Math.max(1, Math.abs(m.profit) / maxVal * maxH);
+    const isPos = m.profit >= 0;
+
+    const grp = document.createElement('div');
+    grp.className = 'bar-group';
+    grp.title = `M${m.month} (Y${m.year})\n매출: ${fmt(m.rev)}\n순이익: ${fmt(m.profit)}\n구독자: ${m.subs}명`;
+
+    if (m.rev > 0) {
+      const rev = document.createElement('div');
+      rev.className = 'bar revenue';
+      rev.style.height = revH + 'px';
+      rev.style.position = 'absolute';
+      rev.style.bottom = '0';
+      rev.style.width = '100%';
+      grp.appendChild(rev);
+    }
+
+    if (Math.abs(m.profit) > 0) {
+      const prof = document.createElement('div');
+      prof.className = 'bar ' + (isPos ? 'profit' : 'loss');
+      prof.style.height = profH + 'px';
+      prof.style.position = 'absolute';
+      prof.style.bottom = '0';
+      prof.style.width = '55%';
+      prof.style.left = '22.5%';
+      prof.style.opacity = '0.95';
+      grp.appendChild(prof);
+    }
+
+    chart.appendChild(grp);
+
+    if (m.month % 3 === 0) {
+      const lbl = document.createElement('div');
+      lbl.style.cssText = 'flex:1;font-size:9px;color:var(--muted);text-align:center';
+      lbl.textContent = m.month + 'M';
+      labelEl.appendChild(lbl);
+    } else {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'flex:1';
+      labelEl.appendChild(empty);
+    }
+  });
+}
+
+function drawCampusGrowth(monthly) {
+  const chart = document.getElementById('campus-growth-chart');
+  chart.innerHTML = '';
+  const maxSubs = Math.max(...monthly.map(m => m.subs)) || 1;
+  const maxH = 220;
+
+  monthly.forEach(m => {
+    const total = (m.hyu||0) + (m.shi||0) + (m.sai||0) + (m.extra||0);
+    if (total === 0) {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'flex:1;height:100%;display:flex;flex-direction:column-reverse';
+      chart.appendChild(empty);
+      return;
+    }
+    const grp = document.createElement('div');
+    grp.style.cssText = 'flex:1;height:100%;display:flex;flex-direction:column-reverse;gap:0;position:relative';
+    grp.title = `M${m.month}\n전체: ${m.subs}명\nERICA: ${m.hyu||0} | 신안산: ${m.shi||0} | 서울예: ${m.sai||0} | 기타: ${m.extra||0}`;
+
+    const segs = [
+      { val: m.hyu||0, color: 'var(--hyu)' },
+      { val: m.shi||0, color: 'var(--shi)' },
+      { val: m.sai||0, color: 'var(--sai)' },
+      { val: m.extra||0, color: 'var(--muted2)' },
+    ];
+    segs.forEach((seg, idx) => {
+      if (seg.val === 0) return;
+      const segH = seg.val / maxSubs * maxH;
+      const div = document.createElement('div');
+      div.style.cssText = `width:100%;height:${segH}px;background:${seg.color};opacity:0.9;`;
+      grp.appendChild(div);
+    });
+    chart.appendChild(grp);
+  });
+}
+
+/* ─── 36개월 로드맵 데이터 (시뮬과 동일 구조) ─── */
+const planData = [
+  { month:'1', phase:'prep', phaseLabel:'준비기', title:'팀 구성 · MVP 설계 착수',
+    tasks:['앱 개발팀 구성 (개발 2 + 디자인 1, 학생 위주)','한양대 ERICA·신안산대 시장 조사','에브리타임 시간표 연동 API 검토','3개 캠퍼스 카페 사전 컨택 시작'],
+    kpis:['팀원 4명+','조사 리포트','와이어프레임'] },
+  { month:'2', phase:'prep', phaseLabel:'준비기', title:'MVP 개발 #1 · 코어 기능',
+    tasks:['주문·결제·파티 매칭 알고리즘 v0.1 (단일 카페 매칭)','채팅방 + 사이즈 비례 포인트 적립 시스템','구독 결제 연동 (토스페이먼츠)','ERICA 핵심 카페 4곳 MOU 체결 (정문·중앙 라인)'],
+    kpis:['알파 빌드','MOU 4곳'] },
+  { month:'3', phase:'prep', phaseLabel:'준비기', title:'베타 테스트 · 런칭 준비',
+    tasks:['시간표 자동 목적지 연동 완성','구독 배지 + 하이패스 로직','노쇼 페널티 자동화','ERICA 학생 30명 클로즈드 베타'],
+    kpis:['베타 빌드','테스터 30명','버그 픽스'] },
+  { month:'4', phase:'y1', phaseLabel:'Y1 런칭', title:'🚀 한양대 ERICA 공식 런칭',
+    tasks:['에타·인스타 런칭 캠페인','얼리버드 1개월 무료 30명','핵심 카페 4곳 정식 오픈 (Phase 1: 무료 제휴)','매칭/노쇼 일별 모니터링'],
+    kpis:['ERICA 구독 15','DAU 30','매칭률 92%+'] },
+  { month:'5', phase:'y1', phaseLabel:'Y1 런칭', title:'ERICA 안정화 · 신안산대 협상',
+    tasks:['파티 분포 데이터 분석 → 보상표 검증','UX 인터뷰 20건 → v1.1 패치','신안산대 핵심 카페 3곳 MOU','친구초대 3,000P 이벤트'],
+    kpis:['ERICA 구독 35','노쇼율 5%↓','매칭률 95%+'] },
+  { month:'6', phase:'y1', phaseLabel:'Y1 확장', title:'🚀 신안산대 런칭 · 2캠 운영',
+    tasks:['신안산대 공식 런칭','2캠퍼스 동시 운영 SOP 정립','기말 픽업 인센티브 강화','데이터 통합 분석 대시보드'],
+    kpis:['ERICA 55 + 신안산 8','2캠 동시 운영'] },
+  { month:'7', phase:'y1', phaseLabel:'Y1 여름', title:'여름방학 · v1.5 개발',
+    tasks:['UI 개편 + 알고리즘 고도화','방학 리텐션 특별 혜택','로컬 광고 상품 기획 (CPM)','서울예대 카페 컨택'],
+    kpis:['v1.5 개발','광고 기획서'] },
+  { month:'8', phase:'y1', phaseLabel:'Y1 여름', title:'2학기 대비 · 마케팅 준비',
+    tasks:['2학기 얼리버드 캠페인','3캠퍼스 통합 오프라인 부스','서울예대 MOU 체결','픽업 당번 리크루팅'],
+    kpis:['신규 가입 30+','서울예 MOU'] },
+  { month:'9', phase:'y1', phaseLabel:'Y1 확장', title:'🚀 서울예대 런칭 · 2학기 시작',
+    tasks:['서울예대 공식 런칭','3캠 통합 운영 안정화','구독자 100명 푸시','광고 첫 판매 (어학원 2곳)'],
+    kpis:['3캠 통합 145','광고 매출 발생'] },
+  { month:'10', phase:'y1', phaseLabel:'Y1 성장', title:'BEP 도달 · 시드 IR 시작',
+    tasks:['포인트 원가율 30% 협상 (Phase 2 준비)','구독 갱신율 측정','시드 1억 라운드 IR 미팅','데이터 백오피스 강화'],
+    kpis:['BEP 달성','갱신율 70%+','시드 미팅 5건'] },
+  { month:'11', phase:'y1', phaseLabel:'Y1 성장', title:'기말 특수 · 시드 클로징',
+    tasks:['기말 시즌 파티 사이즈 분포 재측정','확장 캠퍼스 후보 5곳 사전 조사','시드 1억 클로징','채용 시작 (PM 1명)'],
+    kpis:['구독 250+','시드 종료'] },
+  { month:'12', phase:'y1', phaseLabel:'Y1 결산', title:'Y1 결산 · Y2 로드맵 확정',
+    tasks:['12개월 전체 결산 리포트','단위 경제학 데이터 확정 (LTV/CAC)','Y2 5캠퍼스 확장 계획 확정','PM 1명 + 운영 2명 채용'],
+    kpis:['연 매출 1.2억+','직원 4명','Y2 플랜'] },
+
+  // YEAR 2
+  { month:'13', phase:'y2', phaseLabel:'Y2 시작', title:'조직 정비 · Phase 2 카페 협상',
+    tasks:['본사 사무실 입주','앱 v2.0 본격 개발','🆕 기존 3캠 카페 10곳 입점비 협상 (월 7만원)','확장 캠퍼스 1·2번째 협상'],
+    kpis:['직원 5명','카페 입점비 도입','v2.0 착수'] },
+  { month:'14', phase:'y2', phaseLabel:'Y2 시작', title:'기존 3캠퍼스 매출 가속',
+    tasks:['1학기 개강 마케팅 (3캠 통합)','구독 갱신 캠페인','로컬 광고 풀 확대'],
+    kpis:['기존 3캠 구독 320+'] },
+  { month:'15', phase:'y2', phaseLabel:'Y2 확장', title:'🚀 4번째 캠퍼스 런칭',
+    tasks:['수도권 신규 캠퍼스 런칭','지역 마케팅 집중','픽업 당번 풀 확보 캠페인'],
+    kpis:['4캠 운영','신규 캠 15+'] },
+  { month:'16', phase:'y2', phaseLabel:'Y2 확장', title:'v2.0 출시 · 등급제 도입',
+    tasks:['앱 v2.0 정식 출시','AI 파티 사이즈 예측 도입','구독 등급제 (라이트/스탠다드/프리미엄)'],
+    kpis:['v2.0 출시','등급제 도입'] },
+  { month:'17', phase:'y2', phaseLabel:'Y2 확장', title:'🚀 5번째 캠퍼스 · Pre-A IR',
+    tasks:['5번째 캠퍼스 런칭','광고주 풀 확대 (은행·통신사)','Pre-A 10억 라운드 IR'],
+    kpis:['5캠 운영','IR 미팅 8건'] },
+  { month:'18', phase:'y2', phaseLabel:'Y2 결산', title:'상반기 결산 · 흑자 정착',
+    tasks:['상반기 결산: 월 흑자 정착 확인','전국 확장 계획 수립','Pre-A 10억 클로징'],
+    kpis:['월 흑자 정착','Pre-A 종료'] },
+  { month:'19', phase:'y2', phaseLabel:'Y2 여름', title:'인프라 확충 · 오피스 PoC',
+    tasks:['서버 인프라 3배 확장','판교·강남 오피스 사전 조사','데이터 분석팀 신설'],
+    kpis:['인프라 ×3','오피스 PoC'] },
+  { month:'20', phase:'y2', phaseLabel:'Y2 여름', title:'2학기 대비 · 마케팅 강화',
+    tasks:['2학기 대규모 마케팅 준비','기존 5캠 갱신 캠페인'],
+    kpis:['갱신율 75%+'] },
+  { month:'21', phase:'y2', phaseLabel:'Y2 가속', title:'2학기 개강 · 매출 가속',
+    tasks:['전 5캠 개강 캠페인','광고 매출 월 100만+ 목표','데이터 매출 PoC'],
+    kpis:['Y2 구독 850+','광고 100만+'] },
+  { month:'22', phase:'y2', phaseLabel:'Y2 가속', title:'엔터프라이즈 영업 시작',
+    tasks:['대형 카페 본사 미팅 (이디야·메가)','데이터 상품 첫 판매'],
+    kpis:['엔터 미팅 3건'] },
+  { month:'23', phase:'y2', phaseLabel:'Y2 가속', title:'오피스 진출 베타',
+    tasks:['판교 IT단지 오피스 1호 베타','직장인 타겟 UI 분기','기말+연말 매출 극대화'],
+    kpis:['오피스 1호 베타'] },
+  { month:'24', phase:'y2', phaseLabel:'Y2 결산', title:'Y2 결산 · Series A 준비',
+    tasks:['Y2 결산: 매출 5억+ 달성','Series A IR 자료 준비','Y3 전국 확장 계획'],
+    kpis:['Y2 매출 5억+','SA 준비'] },
+
+  // YEAR 3
+  { month:'25', phase:'y3', phaseLabel:'Y3 스케일업', title:'Series A 클로징 · Phase 3 카페 수수료 도입',
+    tasks:['Series A 30억+ 클로징','🆕 전 카페 중개수수료 도입 협상 (음료가 6%)','전국 확장 인력 채용 (10명)','지역 거점팀 신설'],
+    kpis:['SA 종료','중개수수료 도입','직원 15명'] },
+  { month:'26', phase:'y3', phaseLabel:'Y3 스케일업', title:'지방 거점 캠퍼스 진출',
+    tasks:['부산·대구 거점 캠퍼스 런칭','지역 카페 프랜차이즈 협상'],
+    kpis:['7캠 운영'] },
+  { month:'27', phase:'y3', phaseLabel:'Y3 스케일업', title:'1학기 개강 · 9캠 운영',
+    tasks:['전국 9개 캠퍼스 동시 마케팅','광고 매출 캠퍼스당 50만+'],
+    kpis:['9캠','구독 1,600+'] },
+  { month:'28', phase:'y3', phaseLabel:'Y3 스케일업', title:'오피스 2~3호 진출',
+    tasks:['강남·여의도 오피스 진출','직장인 구독 상품 차별화','광주·울산 캠 추가'],
+    kpis:['오피스 3호 운영'] },
+  { month:'29', phase:'y3', phaseLabel:'Y3 스케일업', title:'엔터프라이즈 매출 본격화',
+    tasks:['대형 식음료 프랜차이즈 본사 계약','데이터 상품 라인업 정비','API 파트너십 오픈'],
+    kpis:['엔터 계약 2건'] },
+  { month:'30', phase:'y3', phaseLabel:'Y3 결산', title:'상반기 결산 · 글로벌 PoC',
+    tasks:['상반기 매출 8억+ 결산','싱가포르 NUS PoC 협상'],
+    kpis:['상반기 8억+'] },
+  { month:'31', phase:'y3', phaseLabel:'Y3 여름', title:'여름방학 · 인프라 강화',
+    tasks:['글로벌 인프라 대응 (다국어·결제)','오피스 매출 정착 분석'],
+    kpis:['글로벌 PoC 계약'] },
+  { month:'32', phase:'y3', phaseLabel:'Y3 여름', title:'2학기 대비 · 11캠 안착',
+    tasks:['11개 캠퍼스 운영 안정화','2학기 전국 캠페인 준비'],
+    kpis:['11캠','구독 2,200+'] },
+  { month:'33', phase:'y3', phaseLabel:'Y3 가속', title:'2학기 개강 · 최대 매출 분기',
+    tasks:['Q3 매출 극대화','광고 매출 캠퍼스당 80만+','엔터 추가 계약'],
+    kpis:['Q3 매출 5억+'] },
+  { month:'34', phase:'y3', phaseLabel:'Y3 가속', title:'해외 1호 런칭',
+    tasks:['싱가포르 NUS 정식 런칭','글로벌 운영팀 채용','Series B 사전 준비'],
+    kpis:['해외 1호','SB 준비'] },
+  { month:'35', phase:'y3', phaseLabel:'Y3 가속', title:'기말+연말 매출 극대화',
+    tasks:['연말 시즌 프로모션 전국','데이터·광고·구독 3축 안정화','Y3 사전 결산'],
+    kpis:['구독 3,000+'] },
+  { month:'36', phase:'y3', phaseLabel:'Y3 결산', title:'Y3 결산 · 글로벌 도약',
+    tasks:['Y3 결산: 매출 20억+','Series B 30~50억 라운드','Y4 글로벌 + IPO 사전 준비'],
+    kpis:['Y3 매출 20억+','SB 라운드'] },
+];
+
+function buildTimeline() {
+  const wrap = document.getElementById('timeline-wrap');
+  const phaseColors = {
+    prep: 'phase-prep', y1: 'phase-y1', y2: 'phase-y2', y3: 'phase-y3'
+  };
+  wrap.innerHTML = planData.map(d => `
+    <div class="tl-month">
+      <div class="tl-month-label">
+        <div class="tl-month-num">${d.month}</div>
+        <div class="tl-month-text">M</div>
+      </div>
+      <div class="tl-right">
+        <span class="tl-phase ${phaseColors[d.phase]}">${d.phaseLabel}</span>
+        <div class="tl-title">${d.title}</div>
+        <ul class="tl-tasks">
+          ${d.tasks.map(t => `<li>${t}</li>`).join('')}
+        </ul>
+        <div class="tl-kpi">
+          ${d.kpis.map((k,i) => `<span class="kpi-chip${i===0?' highlight':''}">${k}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ─── LEAN 수익 모델 v5 (구간 무료 + 누적 손익) ─── */
+const LEAN_INVEST = 18000000;
+const LEAN_CAPITAL = 15000000;
+const LEAN_CAMPUS = [{name:'ERICA',launch:4,cafes:4},{name:'신안산대',launch:6,cafes:4},{name:'서울예대',launch:9,cafes:4}];
+const LEAN_ANCHORS = [{m:3,s:0},{m:4,s:70},{m:12,s:200},{m:24,s:500},{m:36,s:1000}];
+function leanSubs(m){ if(m<=3)return 0; if(m>=36)return 1000; for(let i=0;i<LEAN_ANCHORS.length-1;i++){const a=LEAN_ANCHORS[i],b=LEAN_ANCHORS[i+1]; if(m>=a.m&&m<=b.m)return Math.round(a.s+(b.s-a.s)*(m-a.m)/(b.m-a.m));} return 0; }
+function leanCafes(m){ return LEAN_CAMPUS.reduce((t,c)=>t+(m>=c.launch?c.cafes:0),0); }
+let leanChart;
+function calcLean(){
+  const fee=+document.getElementById('l-fee').value, cap=+document.getElementById('l-cap').value, over=+document.getElementById('l-over').value, avg=+document.getElementById('l-avg').value, pt=+document.getElementById('l-pt').value, dp=+document.getElementById('l-dp').value, mk=+document.getElementById('l-mk').value, cafeOn=document.getElementById('l-cafe').checked;
+  document.getElementById('lv-fee').textContent=fee.toLocaleString();
+  document.getElementById('lv-cap').textContent=cap+'건';
+  document.getElementById('lv-over').textContent=over.toLocaleString();
+  document.getElementById('lv-avg').textContent=avg+'잔';
+  document.getElementById('lv-pt').textContent=pt+'원';
+  document.getElementById('lv-dp').textContent=dp.toLocaleString();
+  document.getElementById('lv-mk').textContent=Math.round(mk/10000)+'만';
+  document.getElementById('lv-cafe').textContent=cafeOn?'ON':'OFF';
+  const paid=Math.max(0,avg-cap), rev1=fee+over*paid, marg1=rev1-pt*avg;
+  document.getElementById('le-unit').textContent=(over-pt).toLocaleString()+'원';
+  document.getElementById('le-rev').textContent=Math.round(rev1).toLocaleString()+'원';
+  document.getElementById('le-marg').textContent=Math.round(marg1).toLocaleString()+'원';
+  document.getElementById('le-arpu').textContent=Math.round(rev1*12).toLocaleString()+'원';
+  const months=[]; let cum=-LEAN_INVEST, be=null, rec=null, trough=Infinity;
+  for(let m=1;m<=36;m++){
+    const subs=leanSubs(m), subRev=subs*(fee+over*paid);
+    let cafeRev=0; if(cafeOn){const cf=leanCafes(m); if(m>=13&&m<=24)cafeRev=cf*70000; else if(m>=25)cafeRev=cf*70000+subs*avg*dp*0.06;}
+    const rev=subRev+cafeRev, varCost=subs*avg*pt, fixed=800000+mk, net=rev-varCost-fixed;
+    cum+=net; if(cum<trough)trough=cum;
+    if(be===null&&net>=0&&subs>0)be=m;
+    if(rec===null&&cum>=0&&m>3)rec=m;
+    months.push({m,subs,rev,net,cum});
+  }
+  const last=months[35];
+  document.getElementById('lk-be').textContent=be?be+'M':'미달성';
+  document.getElementById('lk-rec').textContent=rec?rec+'M':'36M 내 미달성';
+  const lknet=document.getElementById('lk-net'); lknet.textContent=fmt(last.net); lknet.className='card-value '+(last.net>=0?'green':'red');
+  const lkcum=document.getElementById('lk-cum'); lkcum.textContent=fmt(last.cum); lkcum.className='card-value '+(last.cum>=0?'green':'red');
+  const shortfall=-trough-LEAN_CAPITAL, rwEl=document.getElementById('l-runway');
+  if(shortfall>0) rwEl.innerHTML='<strong style="color:var(--red)">⚠ 런웨이 부족</strong> · 손익분기 전 누적 최저점 '+fmt(trough)+' → 확보 자금 1,500만으로는 약 '+fmt(shortfall)+' 부족. 조달 목표 상향 · 마케팅비 축소 · 손익분기 가속 중 하나가 필요합니다.';
+  else rwEl.innerHTML='<strong style="color:var(--green)">✓ 런웨이 충분</strong> · 누적 최저점 '+fmt(trough)+' · 확보 자금 1,500만 내 여유 '+fmt(-shortfall)+'.';
+  drawLeanChart(months, rec);
+}
+function drawLeanChart(months, rec){
+  const labels=months.map(d=>d.m), revs=months.map(d=>Math.round(d.rev/10000)), cums=months.map(d=>Math.round(d.cum/10000));
+  const markers=LEAN_CAMPUS.map(c=>({m:c.launch,label:c.name})); if(rec)markers.push({m:rec,label:'투자 회수',hot:true});
+  const capLine=-LEAN_CAPITAL/10000;
+  if(leanChart){ leanChart.data.labels=labels; leanChart.data.datasets[0].data=revs; leanChart.data.datasets[1].data=cums; leanChart.$mk=markers; leanChart.$cap=capLine; leanChart.update(); return; }
+  const plug={id:'lmk',afterDraw(c){const{ctx,chartArea:{top,bottom,left,right},scales:{x,y1}}=c;
+    if(y1){const yz=y1.getPixelForValue(0); if(!isNaN(yz)&&yz>=top&&yz<=bottom){ctx.save();ctx.strokeStyle='rgba(21,163,74,.55)';ctx.setLineDash([4,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(left,yz);ctx.lineTo(right,yz);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(21,163,74,.9)';ctx.font='600 10px Noto Sans KR,sans-serif';ctx.textAlign='left';ctx.fillText('누적 0 (투자 회수)',left+4,yz-4);ctx.restore();}
+      const yc=y1.getPixelForValue(c.$cap); if(!isNaN(yc)&&yc>=top&&yc<=bottom){ctx.save();ctx.strokeStyle='rgba(220,38,38,.55)';ctx.setLineDash([2,3]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(left,yc);ctx.lineTo(right,yc);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(220,38,38,.9)';ctx.font='600 10px Noto Sans KR,sans-serif';ctx.textAlign='left';ctx.fillText('확보 자금 한도 (1,500만)',left+4,yc+12);ctx.restore();}}
+    (c.$mk||[]).forEach(mk=>{const xp=x.getPixelForValue(mk.m-1);if(xp==null||isNaN(xp))return;ctx.save();ctx.strokeStyle=mk.hot?'#1d4ed8':'rgba(12,26,43,.2)';ctx.lineWidth=mk.hot?1.5:1;if(mk.hot)ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(xp,top);ctx.lineTo(xp,bottom);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=mk.hot?'#1d4ed8':'#8a95a5';ctx.font='600 10px Noto Sans KR,sans-serif';ctx.save();ctx.translate(xp+3,top+4);ctx.rotate(Math.PI/2);ctx.textAlign='left';ctx.fillText(mk.label,0,0);ctx.restore();ctx.restore();});}};
+  leanChart=new Chart(document.getElementById('lean-chart'),{
+    type:'line',
+    data:{labels,datasets:[
+      {label:'월 매출',data:revs,yAxisID:'y',borderColor:'#1d4ed8',backgroundColor:'rgba(29,78,216,.08)',borderWidth:2,tension:.3,pointRadius:0,fill:true},
+      {label:'누적 순이익',data:cums,yAxisID:'y1',borderColor:'#15a34a',borderWidth:2.6,tension:.25,pointRadius:0}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{display:false},tooltip:{callbacks:{title:i=>i[0].label+'개월차',label:c=>c.dataset.label+': '+(c.parsed.y<0?'-':'')+Math.abs(c.parsed.y).toLocaleString()+'만원'}}},
+      scales:{
+        x:{grid:{display:false},ticks:{color:'#8a95a5',maxTicksLimit:12,callback:function(val){const m=this.getLabelForValue(val);return (m%3===0||m===1)?m:'';}}},
+        y:{position:'left',ticks:{color:'#1d4ed8',callback:v=>v.toLocaleString()+'만'},grid:{color:'rgba(12,26,43,.06)'},title:{display:true,text:'월 매출(만원)',color:'#1d4ed8',font:{size:11}}},
+        y1:{position:'right',ticks:{color:'#15a34a',callback:v=>(v<0?'-':'')+Math.abs(v).toLocaleString()+'만'},grid:{display:false},title:{display:true,text:'누적 순이익(만원)',color:'#15a34a',font:{size:11}}}
+      }},
+    plugins:[plug]
+  });
+  leanChart.$mk=markers; leanChart.$cap=capLine; leanChart.update();
+}
+
+/* ─── INIT ─── */
+buildTimeline();
+calc();
+calcLean();
+</script>
+</body>
+</html>
