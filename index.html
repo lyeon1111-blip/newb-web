@@ -226,9 +226,13 @@ section{position:relative}
 
 /* ---------- RESPONSIVE ---------- */
 @media(max-width:860px){
-  .how{grid-template-columns:1fr}
-  .how-right{order:-1;min-height:46svh}
-  .how-left{padding-top:48px;padding-bottom:40px}
+  #how{display:flex;flex-direction:column}
+  .how{display:contents}
+  .how-left{order:1;padding:52px 20px 8px}
+  .how-clause{min-height:0}
+  .how-desc{min-height:3.2em;margin-top:14px}
+  .how-ctrl{order:2;padding:16px 20px 28px}
+  .how-right{order:3;min-height:0;padding:28px 20px 36px}
   .feat-row{grid-template-columns:1fr;gap:28px}
   .feat-media{justify-self:start}
   .feat-media .ui,.feat-row:nth-child(odd) .feat-media .ui{width:min(300px,86vw)}
