@@ -219,7 +219,7 @@ section{position:relative}
 .foot{background:var(--accent);color:#fff;min-height:88svh;display:flex;flex-direction:column;justify-content:space-between;padding:48px var(--mx)}
 .foot-top{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;font-size:var(--step-small);color:#d6e1ff;font-weight:500}
 .foot-top .fb{font-family:var(--lat);font-weight:900;color:#fff;font-size:1.2rem;letter-spacing:-.04em}
-.foot-contact{font-family:var(--lat);font-weight:900;font-size:clamp(2.4rem,1rem + 8vw,7.5rem);letter-spacing:-.05em;line-height:.9}
+.foot-contact{font-family:var(--kr);font-weight:900;font-size:clamp(2.6rem,1rem + 7vw,7rem);letter-spacing:-.05em;line-height:1.02}
 .foot-contact a{color:#fff}
 .foot-meta{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:var(--step-small);color:#c3d3ff;padding-top:28px}
 .foot-meta a:hover{color:#fff}
@@ -428,11 +428,11 @@ section{position:relative}
 <!-- CTA -->
 <section class="cta pad" id="cta">
   <h2 class="cta-sentence anim">내 학교,<br>언제 열릴까요?</h2>
-  <form class="cta-form anim" id="ctaForm" onsubmit="return false">
+  <form class="cta-form anim" id="ctaForm" action="#" onsubmit="event.preventDefault();return false;">
     <input class="cta-input" type="email" placeholder="이메일 주소" aria-label="이메일 주소" required>
     <button class="cta-send" type="submit">오픈 소식 받기</button>
   </form>
-  <p class="cta-note anim" id="ctaNote">베타 오픈과 캠퍼스 확대 소식만 보내드려요. 스팸 없음.</p>
+  <p class="cta-note anim" id="ctaNote" aria-live="polite">콘셉트 웹사이트예요. 실제 신청은 받지 않아요.</p>
 </section>
 
 <!-- FOOTER -->
@@ -445,7 +445,7 @@ section{position:relative}
     </div>
     <a href="#top">맨 위로 ↑</a>
   </div>
-  <div class="foot-contact"><a href="mailto:hello@newb.app">hello<br>@newb.app</a></div>
+  <div class="foot-contact">줄 설 시간에<br>한 숨 더</div>
   <div class="foot-meta">
     <div>딜리버리 패스 · 픽업 당번 · 포인트</div>
     <div>뉴B · 학생 창업 프로젝트</div>
@@ -508,9 +508,10 @@ section{position:relative}
   function doneUI(){return shell('<div class="ui-card"><div class="ui-cup"></div><div><div class="big">도착</div><div class="lbl">공학관 2층 204호 앞</div></div></div><div class="ui-sec"><span>수령 완료</span><span>10:24</span></div><div class="ui-row"><div><div class="t">아이스 아메리카노 ×2</div><div class="s">카페 아르떼 · 대기 0분</div></div><div class="r"><b>+3,000P</b><br>당번 적립</div></div>');}
 
   /* cta */
-  document.getElementById("ctaForm").addEventListener("submit",function(){
-    var i=this.querySelector("input");
-    if(i.value){document.getElementById("ctaNote").textContent="신청 완료! "+i.value+" 로 오픈 소식을 보내드릴게요.";i.value="";}
+  document.getElementById("ctaForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    this.querySelector("input").value="";
+    document.getElementById("ctaNote").textContent="콘셉트 웹이라 실제로 신청되지는 않아요. 입력한 이메일은 어디에도 저장되거나 전송되지 않아요.";
   });
 })();
 </script>
