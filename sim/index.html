@@ -1599,5 +1599,20 @@ buildTimeline();
 calc();
 calcLean();
 </script>
+<style>
+.nbswitch{position:fixed;bottom:16px;right:16px;z-index:9999;display:flex;align-items:center;gap:2px;background:#fff;border:1px solid #e7ebf1;border-radius:999px;padding:5px;box-shadow:0 8px 24px -8px rgba(12,26,43,.25);font-family:'Noto Sans KR',system-ui,sans-serif}
+.nbswitch b{font-family:'Archivo',sans-serif;font-weight:800;color:#1d4ed8;font-size:12px;letter-spacing:-.02em;padding:0 8px 0 6px}
+.nbswitch a{font-size:12.5px;font-weight:700;color:#5c6775;text-decoration:none;padding:6px 12px;border-radius:999px;line-height:1;transition:background .15s,color .15s}
+.nbswitch a:hover{background:#eef1f6;color:#0c1a2b}
+.nbswitch a[aria-current="page"]{background:#1d4ed8;color:#fff}
+@media(max-width:520px){.nbswitch{bottom:10px;right:10px}.nbswitch b{display:none}}
+@media print{.nbswitch{display:none}}
+</style>
+<nav class="nbswitch" aria-label="NEWB 데모 페이지 이동">
+  <b>NEWB</b>
+  <a href="../index.html">랜딩</a>
+  <a href="../dashboard/index.html">대시보드</a>
+  <a href="index.html" aria-current="page">시뮬</a>
+</nav>
 </body>
 </html>
